@@ -59,8 +59,8 @@
   "id": "rota",
   "name": "La Costilla, Rota",
   "water": "mar",
-  "lat": 36.617,
-  "lng": -6.37,
+  "lat": 36.6197,
+  "lng": -6.3612,
   "note": "Playa con piedra cerca. Zona de urtas desde barco."
  },
  {
@@ -124,15 +124,15 @@
   "name": "Los Lances, Tarifa",
   "water": "mar",
   "lat": 36.03,
-  "lng": -5.63,
+  "lng": -5.6237,
   "note": "Mucho viento. Zona de parque natural: consulta las normas."
  },
  {
   "id": "getares",
   "name": "Getares, Algeciras",
   "water": "mar",
-  "lat": 36.1,
-  "lng": -5.445,
+  "lat": 36.0974,
+  "lng": -5.4421,
   "note": "Ensenada resguardada del poniente."
  },
  {
@@ -172,7 +172,7 @@
   "name": "Fuengirola",
   "water": "mar",
   "lat": 36.53,
-  "lng": -4.62,
+  "lng": -4.6243,
   "note": "Playas y espigones."
  },
  {
@@ -227,8 +227,8 @@
   "id": "calahonda",
   "name": "Calahonda, Granada",
   "water": "mar",
-  "lat": 36.7,
-  "lng": -3.41,
+  "lat": 36.7014,
+  "lng": -3.4174,
   "note": "Fondo que cae pronto."
  },
  {
@@ -243,8 +243,8 @@
   "id": "adra",
   "name": "Adra",
   "water": "mar",
-  "lat": 36.745,
-  "lng": -3.02,
+  "lat": 36.7421,
+  "lng": -3.015,
   "note": "Playas a los lados del puerto."
  },
  {
@@ -267,8 +267,8 @@
   "id": "retamar",
   "name": "Retamar, Almería",
   "water": "mar",
-  "lat": 36.84,
-  "lng": -2.32,
+  "lat": 36.8359,
+  "lng": -2.3219,
   "note": "Al oeste de Cabo de Gata. Dentro del parque hay zonas prohibidas."
  },
  {
@@ -347,8 +347,8 @@
   "id": "negratin",
   "name": "Embalse del Negratín",
   "water": "dulce",
-  "lat": 37.57,
-  "lng": -2.95,
+  "lat": 37.5658,
+  "lng": -2.9406,
   "note": "Carpa, barbo y bass."
  },
  {
@@ -371,8 +371,8 @@
   "id": "giribaile",
   "name": "Embalse de Giribaile",
   "water": "dulce",
-  "lat": 38.11,
-  "lng": -3.49,
+  "lat": 38.1042,
+  "lng": -3.4761,
   "note": "Carpa, bass y lucio."
  },
  {

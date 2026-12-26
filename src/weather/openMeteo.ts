@@ -49,7 +49,7 @@ export function tideOf(level: (number | null)[], i: number): Tide | undefined {
 export async function fetchConditions(at: LatLng, iso: string, mode: OutingMode, now = Date.now()): Promise<Conditions> {
   const t = new Date(iso).getTime();
   const base = { latitude: coarse(at.lat), longitude: coarse(at.lng), start_date: day(t - DAY / 2), end_date: day(t + DAY / 2) };
-  const old = now - t > 80 * DAY;
+  const old = now - t > 7 * DAY; // el histórico tarda unos días en tener los datos
   const sea = mode === 'embalse' || mode === 'rio' ? null : hourly('https://marine-api.open-meteo.com/v1/marine', { ...base, hourly: 'wave_height,sea_level_height_msl' }).catch(() => null);
   const w = await hourly(old ? 'https://archive-api.open-meteo.com/v1/archive' : 'https://api.open-meteo.com/v1/forecast', {
     ...base,
@@ -58,6 +58,7 @@ export async function fetchConditions(at: LatLng, iso: string, mode: OutingMode,
   const hour = new Date(Math.round(t / 3_600_000) * 3_600_000).toISOString().slice(0, 16);
   const i = w.time.indexOf(hour);
   if (i < 0) throw new Error('weather hour');
+  if (w.temperature_2m?.[i] == null) throw new Error('weather empty');
   const v = (k: string) => w[k]?.[i] ?? null;
   const c: Conditions = {};
   const [temp, code, cloud, kmh, deg, isDay] = ['temperature_2m', 'weather_code', 'cloud_cover', 'wind_speed_10m', 'wind_direction_10m', 'is_day'].map(v);
