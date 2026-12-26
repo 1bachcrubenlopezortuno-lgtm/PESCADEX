@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
 import { SPECIES_BY_ID } from '../catalog/catalog';
 import { deleteOuting, getOuting, listLures, listProfiles, updateOuting } from '../data/api';
@@ -19,6 +19,7 @@ export function OutingPage() {
   const { id = '' } = useParams();
   const { profile } = useAuth();
   const navigate = useNavigate();
+  const photoFailed = (useLocation().state as { photoFailed?: Record<string, string> } | null)?.photoFailed ?? {};
   const [data, setData] = useState<{ outing: Outing; catches: Catch[] } | null>(null);
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [lures, setLures] = useState<Lure[]>([]);
@@ -70,6 +71,12 @@ export function OutingPage() {
             </ul>
           </header>
           {outing.pending && <p className="notice">Guardada en el móvil. Se subirá sola cuando haya conexión.</p>}
+          {catches.filter((c) => photoFailed[c.id] && !c.photoUrls.length).map((c) => (
+            <div key={c.id} className="notice" role="alert">
+              <p><strong>La jornada está guardada, pero falta la foto de {speciesName(c)}.</strong> {photoFailed[c.id]}</p>
+              <Link to={`/captura/${c.id}`}>Añadir la foto</Link>
+            </div>
+          ))}
           {outing.note && <p className="lead">{outing.note}</p>}
 
           <h2>Participantes</h2>

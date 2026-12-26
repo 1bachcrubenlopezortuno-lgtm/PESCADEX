@@ -1,8 +1,10 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
 import * as api from '../data/api';
-import { asMember, backend, resetBackend } from '../test/mockBackend';
+import { preparePhoto } from '../data/photo';
+import { UnreadablePhoto } from '../data/photoError';
+import { asMember, backend, makeCatch, makeOuting, resetBackend } from '../test/mockBackend';
 import { renderApp } from '../test/renderApp';
 
 vi.mock('../data/supabase', async () => {
@@ -74,4 +76,41 @@ test('una fila de pez sin especie impide guardar', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Guardar jornada' }));
   expect(screen.getByText('Elige la especie de cada pez o quita la fila.')).toBeInTheDocument();
   expect(api.createOuting).not.toHaveBeenCalled();
+});
+
+describe('si la foto no se puede abrir', () => {
+  async function saveWithPhoto() {
+    renderApp('/cuaderno');
+    await fillBasics();
+    await userEvent.click(screen.getByRole('button', { name: 'Añadir pez' }));
+    const row = screen.getByTestId('past-catch-0');
+    await userEvent.type(within(row).getByLabelText('Buscar especie'), 'dora');
+    await userEvent.click(within(row).getByRole('button', { name: /Dorada/ }));
+    await userEvent.upload(within(row).getByLabelText('Foto'), new File(['img'], 'f.heic', { type: 'image/heic' }));
+    return row;
+  }
+
+  test('avisa al elegirla, antes de guardar', async () => {
+    const row = await saveWithPhoto();
+    fireEvent.error(within(row).getByAltText('Foto 1'));
+    expect(within(row).getByRole('alert')).toHaveTextContent('HEIC');
+  });
+
+  test('guarda la jornada una sola vez y dice qué foto falta', async () => {
+    vi.mocked(preparePhoto).mockRejectedValueOnce(new UnreadablePhoto('x'));
+    await saveWithPhoto();
+    vi.mocked(api.createCatch).mockImplementationOnce(async (c) => {
+      const o = vi.mocked(api.createOuting).mock.calls[0][0];
+      backend.outings = [makeOuting({ id: o.id })];
+      backend.catches = [makeCatch({ id: c.id, outingId: o.id, speciesId: 'dorada', photoUrls: [] })];
+      return 'subido';
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar jornada' }));
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('falta la foto de Dorada');
+    expect(alert).toHaveTextContent('HEIC');
+    expect(within(alert).getByRole('link', { name: 'Añadir la foto' })).toHaveAttribute('href', expect.stringMatching(/^\/captura\//));
+    expect(api.createOuting).toHaveBeenCalledTimes(1);
+    expect(api.addCatchPhoto).not.toHaveBeenCalled();
+  });
 });

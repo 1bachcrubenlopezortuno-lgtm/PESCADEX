@@ -1,10 +1,13 @@
 import { useEffect, useId, useState } from 'react';
+import { UNREADABLE } from '../data/photoError';
+import { ErrorText } from './basics';
 import { Icon } from './icons';
 
 /** Selector de fotos con botón grande, miniaturas y opción de quitar cada una. */
 export function PhotoInput({ label, files, onChange, multiple = false, hint }: { label: string; files: File[]; onChange(f: File[]): void; multiple?: boolean; hint?: string }) {
   const id = useId();
   const [urls, setUrls] = useState<string[]>([]);
+  const [broken, setBroken] = useState<string[]>([]); // miniaturas que el navegador no sabe abrir
   useEffect(() => {
     const u = files.map((f) => URL.createObjectURL(f));
     setUrls(u);
@@ -31,7 +34,7 @@ export function PhotoInput({ label, files, onChange, multiple = false, hint }: {
         <ul className="thumbs">
           {urls.map((u, i) => (
             <li key={u + i}>
-              <img src={u} alt={`Foto ${i + 1}`} />
+              <img src={u} alt={`Foto ${i + 1}`} onError={() => setBroken((b) => [...b, u])} />
               <button type="button" aria-label={`Quitar foto ${i + 1}`} onClick={() => onChange(files.filter((_, j) => j !== i))}>
                 <Icon name="cerrar" size={18} />
               </button>
@@ -39,6 +42,7 @@ export function PhotoInput({ label, files, onChange, multiple = false, hint }: {
           ))}
         </ul>
       )}
+      {urls.some((u) => broken.includes(u)) && <ErrorText>{UNREADABLE}</ErrorText>}
       <label htmlFor={id} className={`photo-drop${files.length ? ' small' : ''}`}>
         <Icon name="camara" size={28} />
         <span>{files.length === 0 ? (label.startsWith('Foto del') ? label : 'Añadir foto') : multiple ? 'Añadir otra foto' : 'Cambiar foto'}</span>

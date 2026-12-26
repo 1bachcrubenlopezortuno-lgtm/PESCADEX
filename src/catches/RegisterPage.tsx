@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthProvider';
 import type { Species } from '../catalog/types';
 import { addCatchPhoto, createCatch, getOuting, listOutings, toGameCatch } from '../data/api';
 import { preparePhoto } from '../data/photo';
+import { photoErrorText } from '../data/photoError';
 import type { LatLng, Outing } from '../data/types';
 import { levelInfo } from '../game/levels';
 import { catchXpEvents, totalXp, type GameCatch } from '../game/xp';
@@ -130,8 +131,7 @@ export function RegisterPage() {
           uploaded++;
         }
       } catch (err) {
-        const why = err instanceof Error ? ` (${err.message})` : '';
-        warnings.push(`La captura se guardó, pero no se pudo subir la foto${why}. Añádela desde el detalle de la captura.`);
+        warnings.push(`La captura se guardó, pero no se pudo subir la foto. ${photoErrorText(err)} Añádela después desde la captura.`);
       }
       if (saved === 'pendiente') warnings.push('Guardada en el móvil: se subirá sola cuando haya conexión.');
       if (!location && !pastOuting) warnings.push('Sin ubicación: no se pudo obtener el GPS.');

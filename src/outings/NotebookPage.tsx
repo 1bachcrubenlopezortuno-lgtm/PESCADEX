@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
 import { addCatchPhoto, createCatch, createOuting, listCatches, listOutings, listProfiles } from '../data/api';
 import { preparePhoto } from '../data/photo';
+import { photoErrorText } from '../data/photoError';
 import { OUTING_MODE_LABEL, type Catch, type Outing, type Profile } from '../data/types';
 import { ErrorText, Loading, Segmented, usePageTitle } from '../ui/basics';
 import { formatDayShort, formatTime } from '../ui/format';
@@ -84,15 +85,16 @@ export function NotebookPage() {
           onCancel={() => setForm('none')}
           onSave={async (o, fish) => {
             await createOuting(o);
+            const photoFailed: Record<string, string> = {};
             for (const f of fish) {
               const id = f.id;
               await createCatch({ id, outingId: o.id, speciesId: f.speciesId, caughtAt: o.startedAt, weightG: f.weightG, lengthCm: f.lengthCm, bait: f.bait, lureId: f.lureId, gear: f.gear, shareExact: false, location: o.location });
-              // Si la foto falla, la captura queda guardada "sin foto" y se puede añadir después.
+              // Si la foto falla, la captura queda guardada sin ella y la jornada lo avisa.
               if (f.photo && !uploaded.current.has(id)) {
-                await preparePhoto(f.photo).then((b) => addCatchPhoto(id, b)).then(() => uploaded.current.add(id)).catch(() => {});
+                await preparePhoto(f.photo).then((b) => addCatchPhoto(id, b)).then(() => uploaded.current.add(id)).catch((err) => { photoFailed[id] = photoErrorText(err); });
               }
             }
-            navigate(`/jornada/${o.id}`);
+            navigate(`/jornada/${o.id}`, { state: { photoFailed } });
           }}
         />
       )}

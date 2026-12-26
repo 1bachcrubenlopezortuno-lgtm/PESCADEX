@@ -7,6 +7,7 @@ import { BackLink, ErrorText, Loading, RarityTag, usePageTitle } from '../ui/bas
 import { DangerAction } from '../ui/DangerAction';
 import { Icon } from '../ui/icons';
 import { preparePhoto } from '../data/photo';
+import { photoErrorText } from '../data/photoError';
 import { Social } from '../group/Social';
 import { EditCatchForm } from './EditCatchForm';
 import type { Catch, Profile } from '../data/types';
@@ -41,7 +42,7 @@ export function CatchPage() {
       for (const f of Array.from(files)) await addCatchPhoto(c.id, await preparePhoto(f));
       load();
     } catch (err) {
-      setError(`No se pudo subir la foto${err instanceof Error ? ` (${err.message})` : ''}. Inténtalo de nuevo.`);
+      setError(`No se pudo subir la foto. ${photoErrorText(err)}`);
     } finally {
       setUploading(false);
     }

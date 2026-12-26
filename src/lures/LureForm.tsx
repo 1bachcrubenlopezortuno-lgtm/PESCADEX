@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { createLure } from '../data/api';
 import { preparePhoto } from '../data/photo';
+import { photoErrorText } from '../data/photoError';
 import { LURE_KIND_LABEL, type Lure, type LureKind } from '../data/types';
 import { ErrorText } from '../ui/basics';
 import { ChipChoice } from '../ui/ChipChoice';
@@ -22,8 +23,8 @@ export function LureForm({ initialName = '', onCreated, onCancel }: { initialNam
     setError(null);
     try {
       onCreated(await createLure({ id: id.current, name, kind, photo: await preparePhoto(files[0]) }));
-    } catch {
-      setError('No se pudo guardar el señuelo. Revisa la conexión e inténtalo de nuevo.');
+    } catch (err) {
+      setError(`No se pudo guardar el señuelo. ${photoErrorText(err)}`);
       setBusy(false);
     }
   }

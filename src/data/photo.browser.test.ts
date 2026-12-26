@@ -1,5 +1,6 @@
 import piexif from 'piexifjs';
 import { preparePhoto } from './photo';
+import { UnreadablePhoto } from './photoError';
 
 async function jpegWithGps(width: number, height: number): Promise<File> {
   const canvas = document.createElement('canvas');
@@ -46,3 +47,7 @@ test('la foto se comprime a 1600 px, < 1 MB y sin EXIF de GPS', async () => {
   expect(Math.max(bmp.width, bmp.height)).toBe(1600);
   expect(containsExif(new Uint8Array(await out.arrayBuffer()))).toBe(false);
 }, 60_000);
+
+test('una imagen que el navegador no sabe abrir da un error reconocible', async () => {
+  await expect(preparePhoto(new File(['no soy una imagen'], 'IMG_1.HEIC', { type: 'image/heic' }))).rejects.toBeInstanceOf(UnreadablePhoto);
+}, 20_000);
