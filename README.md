@@ -55,17 +55,17 @@ borrarían también todas sus capturas):
 update auth.users set encrypted_password = crypt('nueva-contraseña', gen_salt('bf')) where email = 'amigo@email.com';
 ```
 
-### 4. Publicar la app (gratis, con Cloudflare Pages)
+### 4. Publicar la app (gratis, con Cloudflare Workers)
 
 1. Crea una cuenta gratuita en <https://dash.cloudflare.com>.
-2. **Workers & Pages** → **Create** → pestaña **Pages** → **Connect to Git** → autoriza GitHub y elige este repositorio.
+2. **Workers & Pages** → **Create** → importa este repositorio de GitHub.
 3. Configuración:
+   - **Nombre:** `pescadex` (tiene que coincidir con `name` en `wrangler.jsonc`)
    - **Production branch:** `main`
-   - **Framework preset:** *None* (o *Vite*)
    - **Build command:** `npm run build`
-   - **Build output directory:** `dist`
-   - **Environment variables:** `NODE_VERSION` = `22`
-4. **Save and Deploy**. Te dará una dirección tipo `https://pescadex.pages.dev`.
+   - **Deploy command:** `npx wrangler deploy`
+   - La versión de Node sale del archivo `.node-version`.
+4. Guarda y publica. Te dará una dirección tipo `https://pescadex.<tu-cuenta>.workers.dev`. Cada cambio en `main` se publica solo.
 5. Para no gastar compilaciones en ramas de trabajo: **Settings → Builds & deployments → Preview deployments → None**.
 
 Solo se publica cuando hay cambios en la rama `main`.
