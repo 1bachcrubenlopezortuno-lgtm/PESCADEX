@@ -9,6 +9,8 @@ import { levelInfo } from '../game/levels';
 import { pescadexProgress, unlockedSpeciesIds } from '../game/pescadex';
 import { isValidCatch, totalXp } from '../game/xp';
 import { useMyCatches } from '../pescadex/useMyCatches';
+import { BackLink, ErrorText, Loading, ProgressBar, usePageTitle } from '../ui/basics';
+import { Icon } from '../ui/icons';
 import { formatDateTime, formatLength, formatWeight } from '../ui/format';
 
 export function ProfilePage() {
@@ -16,11 +18,12 @@ export function ProfilePage() {
   const { profile: me, signOut, refresh } = useAuth();
   const id = userId ?? me!.id;
   const own = id === me!.id;
-  const { catches, loading } = useMyCatches(id);
+  const { catches, loading, error } = useMyCatches(id);
   const [outings, setOutings] = useState<Outing[]>([]);
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState('');
+  const [nameError, setNameError] = useState<string | null>(null);
   const [choosing, setChoosing] = useState(false);
   const [avatarError, setAvatarError] = useState<string | null>(null);
 
@@ -33,6 +36,7 @@ export function ProfilePage() {
   const myPhotos = own
     ? catches.flatMap((c) => c.photoPaths.map((path, i) => ({ path, url: c.photoUrls[i], speciesId: c.speciesId }))).filter((x) => x.url)
     : [];
+  usePageTitle(own ? 'Tu perfil' : (person?.displayName ?? 'Perfil'));
   const game = useMemo(() => catches.map(toGameCatch), [catches]);
   const xp = totalXp(game, outings.length);
   const lvl = levelInfo(xp);
@@ -53,7 +57,7 @@ export function ProfilePage() {
       .slice(0, 5);
   }, [catches]);
 
-  if (!person) return <p className="muted">{loading ? 'Cargando…' : 'Perfil no encontrado.'}</p>;
+  if (!person) return loading ? <Loading what="Cargando el perfil…" /> : <><BackLink to="/ranking" /><h1>Perfil no encontrado</h1></>;
 
   async function chooseAvatar(path: string | null) {
     setAvatarError(null);
@@ -68,49 +72,69 @@ export function ProfilePage() {
   }
 
   async function saveName() {
-    if (!name.trim()) return;
-    await updateMyName(name);
-    await refresh();
-    setEditing(false);
+    if (!name.trim()) return setNameError('Escribe tu nombre.');
+    setNameError(null);
+    try {
+      await updateMyName(name);
+      await refresh();
+      setProfiles(await listProfiles());
+      setEditing(false);
+    } catch {
+      setNameError('No se pudo cambiar el nombre. Inténtalo de nuevo.');
+    }
   }
 
   return (
     <div className="profile">
-      <div className="profile-head card">
-        <Avatar profile={person} size={72} />
+      {!own && <BackLink to="/ranking" />}
+      <div className="profile-head">
+        <Avatar profile={person} size={88} />
         <div className="grow">
-          {editing ? (
-            <div className="row">
-              <input aria-label="Nombre" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} />
-              <button className="btn" onClick={() => void saveName()}>Guardar</button>
-            </div>
-          ) : (
-            <h1>{person.displayName}</h1>
-          )}
-          <p className="level">{`Nv. ${lvl.level} · ${lvl.title}`}</p>
-          <div className="xp-bar"><div style={{ width: `${Math.round((100 * lvl.xpIntoLevel) / lvl.xpForNext)}%` }} /></div>
-          <p className="muted small">{`${lvl.xpIntoLevel}/${lvl.xpForNext} XP`}</p>
-          <p>{`Pescadex: ${progress.unlocked}/${progress.total} (${progress.percent}%)`}</p>
-          <p className="muted small">{outings.length} {outings.length === 1 ? 'jornada' : 'jornadas'} · {catches.length} {catches.length === 1 ? 'captura' : 'capturas'}</p>
+          <h1>{person.displayName}</h1>
+          <p className="level">{`Nivel ${lvl.level}, ${lvl.title}`}</p>
         </div>
       </div>
+      {error && <ErrorText>{error}</ErrorText>}
+      <ProgressBar value={lvl.xpIntoLevel} max={lvl.xpForNext} label={`Experiencia hacia el nivel ${lvl.level + 1}`} />
+      <p className="muted">{`${lvl.xpIntoLevel}/${lvl.xpForNext} XP`} para el nivel {lvl.level + 1}</p>
 
-      {own && !choosing && (
-        <div className="row" style={{ marginTop: 12 }}>
+      <dl className="stats">
+        <div><dt>Especies</dt><dd>{progress.unlocked}<small>{` de ${progress.total}`}</small></dd></div>
+        <div><dt>Capturas</dt><dd>{catches.length}</dd></div>
+        <div><dt>Jornadas</dt><dd>{outings.length}</dd></div>
+      </dl>
+
+      {own && !choosing && !editing && (
+        <div className="row">
           <button className="btn secondary" onClick={() => setChoosing(true)}>Cambiar foto</button>
+          <button className="btn secondary" onClick={() => { setName(person.displayName); setNameError(null); setEditing(true); }}>Cambiar nombre</button>
           {person.avatarPath && <button className="btn secondary" onClick={() => void chooseAvatar(null)}>Quitar foto</button>}
         </div>
       )}
+      {!choosing && avatarError && <ErrorText>{avatarError}</ErrorText>}
+      {own && editing && (
+        <form className="card" onSubmit={(e) => { e.preventDefault(); void saveName(); }}>
+          <label className="field">
+            Nombre
+            <input autoFocus value={name} maxLength={40} autoComplete="nickname" onChange={(e) => setName(e.target.value)} />
+          </label>
+          {nameError && <ErrorText>{nameError}</ErrorText>}
+          <div className="row">
+            <button className="btn">Guardar nombre</button>
+            <button type="button" className="btn secondary" onClick={() => setEditing(false)}>Cancelar</button>
+          </div>
+        </form>
+      )}
       {own && choosing && (
         <div className="card" style={{ marginTop: 12 }}>
-          <strong>Elige tu foto de perfil</strong>
+          <h2>Elige tu foto de perfil</h2>
           {myPhotos.length ? (
             <div className="gallery avatar-choices" role="group" aria-label="Tus fotos">
               {myPhotos.map((ph) => {
                 const sp = SPECIES_BY_ID[ph.speciesId]?.commonName ?? 'tu captura';
                 return (
                   <button key={ph.path} type="button" className="gallery-item" aria-label={`Usar foto de ${sp}`} onClick={() => void chooseAvatar(ph.path)}>
-                    <img src={ph.url} alt={`Foto de ${sp}`} loading="lazy" />
+                    <img src={ph.url} alt="" loading="lazy" />
                   </button>
                 );
               })}
@@ -118,50 +142,62 @@ export function ProfilePage() {
           ) : (
             <p className="muted">Aún no has subido fotos. Registra una captura con foto y podrás usarla aquí.</p>
           )}
-          {avatarError && <p className="error">{avatarError}</p>}
+          {avatarError && <ErrorText>{avatarError}</ErrorText>}
           <button className="btn secondary" style={{ marginTop: 10 }} onClick={() => setChoosing(false)}>Cancelar</button>
         </div>
       )}
 
       <h2>Récords</h2>
       {records.length ? (
-        <ul className="list">
+        <ul className="rows">
           {records.map(([sid, r]) => (
             <li key={sid}>
-              <Link to={`/captura/${r.catchId}`}>{SPECIES_BY_ID[sid]?.commonName}</Link>
-              {': '}
-              {[r.weightG && formatWeight(r.weightG), r.lengthCm && formatLength(r.lengthCm)].filter(Boolean).join(' · ')}
+              <Link className="row-link" to={`/captura/${r.catchId}`}>
+                <span><strong>{SPECIES_BY_ID[sid]?.commonName ?? sid}</strong></span>
+                <span className="value">{[r.weightG && formatWeight(r.weightG), r.lengthCm && formatLength(r.lengthCm)].filter(Boolean).join(', ')}</span>
+                <Icon name="siguiente" size={18} />
+              </Link>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="muted">Aún sin récords (apunta peso o medida en tus capturas).</p>
+        <p className="muted">Aún no hay récords. Aparecen al apuntar el peso o la medida de una captura.</p>
       )}
 
       <h2>Últimas capturas</h2>
-      <ul className="list">
-        {catches.slice(0, 10).map((c) => (
-          <li key={c.id}>
-            <Link to={`/captura/${c.id}`}>{SPECIES_BY_ID[c.speciesId]?.commonName ?? c.speciesId}</Link>
-            <span className="muted"> · {formatDateTime(c.caughtAt)}{c.photoUrls.length === 0 ? ' · sin foto' : ''}</span>
-          </li>
-        ))}
-        {catches.length === 0 && <li className="muted">Todavía nada. ¡A pescar!</li>}
-      </ul>
+      {catches.length ? (
+        <ul className="rows">
+          {catches.slice(0, 10).map((c) => (
+            <li key={c.id}>
+              <Link className="row-link" to={`/captura/${c.id}`}>
+                <span>
+                  <strong>{SPECIES_BY_ID[c.speciesId]?.commonName ?? c.speciesId}</strong>
+                  <small>{formatDateTime(c.caughtAt)}</small>
+                </span>
+                {c.photoUrls.length === 0 && <span className="tag">Sin foto</span>}
+                <Icon name="siguiente" size={18} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="muted">Todavía no hay capturas.</p>
+      )}
 
       <h2>El grupo</h2>
-      <ul className="list">
+      <ul className="rows">
         {profiles.filter((p) => p.id !== id).map((p) => (
-          <li key={p.id}><Link to={`/perfil/${p.id}`}>{p.displayName}</Link></li>
+          <li key={p.id}>
+            <Link className="row-link" to={`/perfil/${p.id}`}>
+              <Avatar profile={p} size={36} decorative />
+              <span className="grow">{p.displayName}</span>
+              <Icon name="siguiente" size={18} />
+            </Link>
+          </li>
         ))}
       </ul>
 
-      {own && (
-        <div className="row" style={{ marginTop: 24 }}>
-          {!editing && <button className="btn secondary" onClick={() => { setName(person.displayName); setEditing(true); }}>Cambiar nombre</button>}
-          <button className="btn secondary" onClick={() => void signOut()}>Cerrar sesión</button>
-        </div>
-      )}
+      {own && <button className="btn secondary block signout" onClick={() => void signOut()}>Cerrar sesión</button>}
     </div>
   );
 }

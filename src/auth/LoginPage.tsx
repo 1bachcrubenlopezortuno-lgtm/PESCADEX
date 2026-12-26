@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { supabase, supabaseConfigured } from '../data/supabase';
+import { ErrorText, usePageTitle } from '../ui/basics';
 import { useAuth } from './AuthProvider';
 
 function message(err: string, mode: 'login' | 'signup'): string {
@@ -12,6 +13,8 @@ function message(err: string, mode: 'login' | 'signup'): string {
 
 export function LoginPage() {
   const { refresh } = useAuth();
+  usePageTitle('Entrar');
+  const [show, setShow] = useState(false);
   const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -38,14 +41,13 @@ export function LoginPage() {
 
   const isLogin = mode === 'login';
   return (
-    <div className="content auth-page">
+    <main className="content auth-page">
       <img className="auth-logo" src="/icons/icon-192.png" alt="" />
       <h1>Pescadex</h1>
-      <p className="muted">La Pokédex de pesca del grupo.</p>
+      <p className="muted">El álbum de peces del grupo: pesca, haz la foto y completa la colección.</p>
       {!supabaseConfigured && (
         <p className="error">
-          La app no encuentra Supabase: faltan las variables VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY en
-          Netlify. Añádelas y vuelve a desplegar (Deploys → Trigger deploy).
+          La app no está bien configurada: falta la conexión con Supabase (ver README).
         </p>
       )}
       <form onSubmit={submit}>
@@ -56,17 +58,23 @@ export function LoginPage() {
         <label className="field">
           Contraseña
           <input
-            type="password"
+            type={show ? 'text' : 'password'}
             required
             minLength={6}
+            aria-describedby={isLogin ? undefined : 'pass-hint'}
             autoComplete={isLogin ? 'current-password' : 'new-password'}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
         </label>
-        <button className="btn block" disabled={busy || !email || password.length < 6}>{isLogin ? 'Entrar' : 'Crear cuenta'}</button>
+        {!isLogin && <p className="hint" id="pass-hint">Mínimo 6 caracteres.</p>}
+        <label className="check">
+          <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} />
+          Mostrar lo que escribo
+        </label>
+        {error && <ErrorText>{error}</ErrorText>}
+        <button className="btn block" disabled={busy}>{busy ? 'Un momento…' : isLogin ? 'Entrar' : 'Crear cuenta'}</button>
       </form>
-      {error && <p className="error">{error}</p>}
       <button
         type="button"
         className="btn secondary block"
@@ -79,6 +87,6 @@ export function LoginPage() {
         {isLogin ? '¿No tienes cuenta? Crear una' : '¿Ya tienes cuenta? Entrar'}
       </button>
       {isLogin && <p className="muted small">¿Olvidaste la contraseña? Pide al administrador del grupo que te la cambie.</p>}
-    </div>
+    </main>
   );
 }

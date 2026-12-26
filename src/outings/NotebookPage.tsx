@@ -1,10 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
 import { addCatchPhoto, createCatch, createOuting, listCatches, listOutings, listProfiles } from '../data/api';
 import { preparePhoto } from '../data/photo';
 import { OUTING_MODE_LABEL, type Catch, type Outing, type Profile } from '../data/types';
-import { formatDateTime } from '../ui/format';
+import { ErrorText, Loading, Segmented, usePageTitle } from '../ui/basics';
+import { formatDayShort, formatTime } from '../ui/format';
+import { Icon } from '../ui/icons';
+import { OutingScene } from './OutingScene';
 import { PastOutingForm } from './PastOutingForm';
 import { StartOutingForm } from './StartOutingForm';
 import { useActiveOuting } from './useActiveOuting';
@@ -12,13 +15,16 @@ import { useActiveOuting } from './useActiveOuting';
 export function NotebookPage() {
   const { profile } = useAuth();
   const me = profile!.id;
-  const { active, start, end } = useActiveOuting();
+  const { active, loading: loadingActive, start, end } = useActiveOuting();
+  usePageTitle('Cuaderno');
+  const [loaded, setLoaded] = useState(false);
   const [tab, setTab] = useState<'mias' | 'grupo'>('mias');
   const [outings, setOutings] = useState<Outing[]>([]);
   const [catches, setCatches] = useState<Catch[]>([]);
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [form, setForm] = useState<'none' | 'start' | 'past'>('none');
   const navigate = useNavigate();
+  const uploaded = useRef(new Set<string>()); // al reintentar, no volver a subir la misma foto
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -28,7 +34,8 @@ export function NotebookPage() {
         setCatches(c);
         setProfiles(p);
       })
-      .catch(() => setError('No se pudo cargar el cuaderno.'));
+      .catch(() => setError('No se pudo cargar el cuaderno. Revisa la conexión.'))
+      .finally(() => setLoaded(true));
   }, [active]);
 
   const names = useMemo(() => new Map(profiles.map((p) => [p.id, p.displayName])), [profiles]);
@@ -39,14 +46,23 @@ export function NotebookPage() {
       <h1>Cuaderno</h1>
       {active ? (
         <div className="card active-outing">
-          <strong>Jornada en curso</strong>
-          <p className="muted">
-            {OUTING_MODE_LABEL[active.mode]} · desde {formatDateTime(active.startedAt)}
-          </p>
+          <OutingScene className="banner" mode={active.mode} conditions={active.conditions} startedAt={active.startedAt} />
+          <h2>Jornada en curso</h2>
+          <p>{active.placeName ?? OUTING_MODE_LABEL[active.mode]}, desde las {formatTime(active.startedAt)}</p>
+          <Link className="btn block" to="/registrar">Registrar captura</Link>
           <div className="row">
-            <Link className="btn" to="/registrar">Registrar captura</Link>
-            <Link className="btn secondary" to={`/jornada/${active.id}`}>Ver</Link>
-            {active.ownerId === me && <button className="btn secondary" onClick={() => void end()}>Terminar jornada</button>}
+            <Link className="btn secondary" to={`/jornada/${active.id}`}>Ver jornada</Link>
+            {active.ownerId === me && (
+              <button
+                className="btn secondary"
+                onClick={() => {
+                  setError(null);
+                  end().catch(() => setError('No se pudo terminar la jornada. Inténtalo de nuevo.'));
+                }}
+              >
+                Terminar jornada
+              </button>
+            )}
           </div>
         </div>
       ) : form === 'start' ? (
@@ -66,45 +82,48 @@ export function NotebookPage() {
           onSave={async (o, fish) => {
             await createOuting(o);
             for (const f of fish) {
-              const id = crypto.randomUUID();
-              await createCatch({ id, outingId: o.id, speciesId: f.speciesId, caughtAt: o.startedAt, weightG: f.weightG, lengthCm: f.lengthCm, bait: f.bait, gear: f.gear, shareExact: false, location: o.location });
+              const id = f.id;
+              await createCatch({ id, outingId: o.id, speciesId: f.speciesId, caughtAt: o.startedAt, weightG: f.weightG, lengthCm: f.lengthCm, bait: f.bait, lureId: f.lureId, gear: f.gear, shareExact: false, location: o.location });
               // Si la foto falla, la captura queda guardada "sin foto" y se puede añadir después.
-              if (f.photo) await addCatchPhoto(id, await preparePhoto(f.photo)).catch(() => {});
+              if (f.photo && !uploaded.current.has(id)) {
+                await preparePhoto(f.photo).then((b) => addCatchPhoto(id, b)).then(() => uploaded.current.add(id)).catch(() => {});
+              }
             }
             navigate(`/jornada/${o.id}`);
           }}
         />
       )}
-      {form === 'none' && (
+      {form === 'none' && !loadingActive && (
         <div className="row stack">
           {!active && <button className="btn block" onClick={() => setForm('start')}>Empezar jornada</button>}
           <button className="btn secondary block" onClick={() => setForm('past')}>Apuntar jornada pasada</button>
         </div>
       )}
 
-      <div className="tabs">
-        <button className={`chip${tab === 'mias' ? ' on' : ''}`} onClick={() => setTab('mias')}>Mías</button>
-        <button className={`chip${tab === 'grupo' ? ' on' : ''}`} onClick={() => setTab('grupo')}>Grupo</button>
-      </div>
-      {error && <p className="error">{error}</p>}
-      <ul className="list">
+      <Segmented<'mias' | 'grupo'> label="Ver jornadas" options={[{ id: 'mias', label: 'Mías' }, { id: 'grupo', label: 'Grupo' }]} value={tab} onChange={setTab} />
+      {error && <ErrorText>{error}</ErrorText>}
+      {!loaded && <Loading what="Cargando las jornadas…" />}
+      <ul className="rows">
         {shown.map((o) => {
           const n = catches.filter((c) => c.outingId === o.id).length;
-          const people = [o.ownerId, ...o.companionIds].map((id) => names.get(id) ?? '¿?').join(', ');
+          const people = [o.ownerId, ...o.companionIds].map((id) => (id === me ? 'Tú' : (names.get(id) ?? '¿?'))).join(', ');
           return (
             <li key={o.id}>
-              <Link className="card outing-row" to={`/jornada/${o.id}`}>
-                <div>
-                  <strong>{formatDateTime(o.startedAt)}</strong>
-                  <div className="muted">{OUTING_MODE_LABEL[o.mode]}{o.placeName ? ` · ${o.placeName}` : ''} · {people}</div>
-                </div>
-                <span className="tag">{n === 0 ? 'En blanco' : `${n} ${n === 1 ? 'captura' : 'capturas'}`}</span>
+              <Link className="row-link" to={`/jornada/${o.id}`}>
+                <OutingScene className="thumb" mode={o.mode} conditions={o.conditions} startedAt={o.startedAt} />
+                <span className="grow">
+                  <strong>{o.placeName ?? OUTING_MODE_LABEL[o.mode]}</strong>
+                  <small>{formatDayShort(o.startedAt)}</small>
+                  <small>{people}</small>
+                  <small className={n ? 'got' : undefined}>{n === 0 ? 'En blanco' : `${n} ${n === 1 ? 'captura' : 'capturas'}`}</small>
+                </span>
+                <Icon name="siguiente" size={18} />
               </Link>
             </li>
           );
         })}
-        {shown.length === 0 && <li className="muted">Todavía no hay jornadas.</li>}
       </ul>
+      {loaded && !error && shown.length === 0 && <p className="empty">Todavía no hay jornadas. Empieza una cuando salgas a pescar o apunta una pasada.</p>}
     </div>
   );
 }

@@ -1,43 +1,28 @@
-import type { ReactNode } from 'react';
-import { NavLink } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { Icon, type IconName } from './icons';
 
-const stroke = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
-
-const ICONS: Record<string, ReactNode> = {
-  pescadex: (
-    <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3" {...stroke} /><circle cx="12" cy="10" r="3" {...stroke} /><path d="M8 17h8" {...stroke} /></svg>
-  ),
-  cuaderno: (
-    <svg viewBox="0 0 24 24"><path d="M6 3h10l3 3v15H6z" {...stroke} /><path d="M9 10h7M9 14h7M9 18h4" {...stroke} /></svg>
-  ),
-  registrar: (
-    <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" {...stroke} strokeWidth={2.6} /></svg>
-  ),
-  ranking: (
-    <svg viewBox="0 0 24 24"><path d="M8 21V11h8v10M3 21v-6h5M16 21v-8h5M2 21h20" {...stroke} /></svg>
-  ),
-  perfil: (
-    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" {...stroke} /><path d="M4 21c1-5 5-7 8-7s7 2 8 7" {...stroke} /></svg>
-  ),
-};
-
-const TABS = [
-  { to: '/', label: 'Pescadex', icon: 'pescadex', end: true },
-  { to: '/cuaderno', label: 'Cuaderno', icon: 'cuaderno' },
-  { to: '/registrar', label: 'Registrar', icon: 'registrar', primary: true },
-  { to: '/ranking', label: 'Ranking', icon: 'ranking' },
+const TABS: { to: string; label: string; icon: IconName; also?: string; primary?: boolean }[] = [
+  { to: '/', label: 'Pescadex', icon: 'pescadex', also: '/especie' },
+  { to: '/cuaderno', label: 'Cuaderno', icon: 'cuaderno', also: '/jornada' },
+  { to: '/registrar', label: 'Registrar', icon: 'mas', primary: true },
+  { to: '/ranking', label: 'Ranking', icon: 'ranking', also: '/salon' },
   { to: '/perfil', label: 'Perfil', icon: 'perfil' },
 ];
 
 export function TabBar() {
+  const { pathname } = useLocation();
   return (
-    <nav className="tabbar">
-      {TABS.map((t) => (
-        <NavLink key={t.label} to={t.to} end={t.end} className={t.primary ? 'tab primary' : 'tab'}>
-          <span aria-hidden="true" className="tab-icon">{ICONS[t.icon]}</span>
-          <span>{t.label}</span>
-        </NavLink>
-      ))}
+    <nav className="tabbar" aria-label="Principal">
+      {TABS.map((t) => {
+        const here = pathname === t.to;
+        const active = here || Boolean(t.also && pathname.startsWith(t.also));
+        return (
+          <Link key={t.to} to={t.to} aria-current={here ? 'page' : undefined} className={`tab${t.primary ? ' primary' : ''}${active ? ' active' : ''}`}>
+            <span className="tab-icon"><Icon name={t.icon} /></span>
+            <span>{t.label}</span>
+          </Link>
+        );
+      })}
     </nav>
   );
 }

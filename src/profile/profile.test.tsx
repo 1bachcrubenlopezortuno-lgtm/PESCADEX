@@ -22,9 +22,9 @@ beforeEach(() => {
 
 test('perfil propio: nivel, XP y Pescadex', async () => {
   renderApp('/perfil');
-  expect(await screen.findByText('Nv. 1 · Grumete')).toBeInTheDocument();
-  expect(await screen.findByText('85/100 XP')).toBeInTheDocument();
-  expect(screen.getByText(`Pescadex: 1/${total} (${Math.round(100 / total)}%)`)).toBeInTheDocument();
+  expect(await screen.findByText('Nivel 1, Grumete')).toBeInTheDocument();
+  expect(await screen.findByText(/85\/100 XP/)).toBeInTheDocument();
+  expect(screen.getByText(`de ${total}`, { exact: false }).parentElement).toHaveTextContent(`1 de ${total}`);
   expect(screen.getByRole('button', { name: 'Cerrar sesión' })).toBeInTheDocument();
 });
 

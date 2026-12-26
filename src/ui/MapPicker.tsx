@@ -3,6 +3,7 @@ import 'leaflet/dist/leaflet.css';
 import { useEffect, useRef, useState } from 'react';
 import { useGeolocation } from '../catches/useGeolocation';
 import type { LatLng } from '../data/types';
+import { Icon } from './icons';
 
 const ANDALUCIA: [number, number] = [37.3, -4.8];
 
@@ -15,6 +16,7 @@ export function MapPicker({ value, onChange }: { value: LatLng | null; onChange(
   onChangeRef.current = onChange;
   const { request } = useGeolocation();
   const [locating, setLocating] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     if (!box.current || map.current) return;
@@ -25,7 +27,11 @@ export function MapPicker({ value, onChange }: { value: LatLng | null; onChange(
     }).addTo(m);
     m.on('click', (e: L.LeafletMouseEvent) => onChangeRef.current({ lat: e.latlng.lat, lng: e.latlng.lng }));
     map.current = m;
+    // Si el mapa nace plegado u oculto, hay que recolocarlo al mostrarse.
+    const ro = 'ResizeObserver' in window ? new ResizeObserver(() => m.invalidateSize()) : null;
+    ro?.observe(box.current);
     return () => {
+      ro?.disconnect();
       m.remove();
       map.current = null;
       marker.current = null;
@@ -47,24 +53,35 @@ export function MapPicker({ value, onChange }: { value: LatLng | null; onChange(
 
   async function useMine() {
     setLocating(true);
+    setFailed(false);
     const p = await request();
     setLocating(false);
     if (p) {
       onChange(p);
       map.current?.setView([p.lat, p.lng], 14);
-    }
+    } else setFailed(true);
+  }
+
+  function markCenter() {
+    const c = map.current?.getCenter();
+    if (c) onChange({ lat: c.lat, lng: c.lng });
   }
 
   return (
-    <div className="map-picker">
-      <div ref={box} className="map-box" />
+    <div className="map-picker" role="group" aria-label="Sitio en el mapa">
+      <p className="hint">Toca el sitio donde pescasteis.<span className="sr-only"> Con teclado, mueve el mapa con las flechas y pulsa Marcar el centro.</span></p>
+      <div className="map-frame">
+        <div ref={box} className="map-box" aria-label="Mapa" />
+        <span className="map-cross" aria-hidden="true" />
+      </div>
       <div className="row">
         <button type="button" className="chip" onClick={() => void useMine()} disabled={locating}>
+          <Icon name="sitio" size={18} />
           {locating ? 'Buscando…' : 'Usar mi ubicación actual'}
         </button>
-        {value && <span className="muted small">Punto marcado ✓</span>}
+        <button type="button" className="chip" onClick={markCenter}>Marcar el centro</button>
       </div>
-      <p className="muted small">Toca en el mapa el sitio donde pescasteis.</p>
+      <p className="hint" role="status">{failed ? 'No se pudo obtener tu ubicación. Marca el sitio en el mapa.' : value ? 'Sitio marcado.' : ''}</p>
     </div>
   );
 }

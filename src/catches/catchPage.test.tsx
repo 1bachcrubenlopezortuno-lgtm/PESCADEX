@@ -23,7 +23,7 @@ beforeEach(() => {
 test('captura propia sin foto permite añadirla', async () => {
   backend.catches = [makeCatch({ id: 'c-own', photoUrls: [] })];
   renderApp('/captura/c-own');
-  expect(await screen.findByText('Sin foto · no puntúa')).toBeInTheDocument();
+  expect(await screen.findByText(/así que no da XP/)).toBeInTheDocument();
   const input = screen.getByLabelText('Añadir foto');
   await userEvent.upload(input, new File(['img'], 'f.jpg', { type: 'image/jpeg' }));
   expect(preparePhoto).toHaveBeenCalled();
@@ -33,7 +33,7 @@ test('captura propia sin foto permite añadirla', async () => {
 test('captura ajena sin foto no tiene botón de añadir', async () => {
   backend.catches = [makeCatch({ id: 'c-other', userId: 'u2', photoUrls: [] })];
   renderApp('/captura/c-other');
-  expect(await screen.findByText('Sin foto · no puntúa')).toBeInTheDocument();
+  expect(await screen.findByText(/así que no da XP/)).toBeInTheDocument();
   expect(screen.queryByLabelText('Añadir foto')).toBeNull();
 });
 

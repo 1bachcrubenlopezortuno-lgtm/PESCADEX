@@ -1,7 +1,7 @@
 // Estado compartido para los mocks de supabase y api en tests de pantallas.
 import { vi } from 'vitest';
 import type { Species } from '../catalog/types';
-import type { Catch, Outing, Profile } from '../data/types';
+import type { Catch, Lure, Outing, Profile } from '../data/types';
 
 export const backend = {
   session: null as null | { user: { id: string; email: string } },
@@ -10,6 +10,7 @@ export const backend = {
   catches: [] as Catch[],
   outings: [] as Outing[],
   customSpecies: [] as Species[],
+  lures: [] as Lure[],
 };
 
 let n = 0;
@@ -18,14 +19,14 @@ export function makeCatch(over: Partial<Catch> = {}): Catch {
   return {
     id: `c${n}`, outingId: 'o1', userId: 'u1', speciesId: 'dorada', caughtAt: `2026-01-01T10:${String(n % 60).padStart(2, '0')}:00Z`,
     weightG: null, lengthCm: null, bait: null, note: null, shareExact: false, approx: null, exact: null,
-    photoUrls: ['https://foto/1.jpg'], photoPaths: [`u1/c${n}/p.jpg`], gear: null, ...over,
+    photoUrls: ['https://foto/1.jpg'], photoPaths: [`u1/c${n}/p.jpg`], gear: null, lureId: null, ...over,
   };
 }
 
 export function makeOuting(over: Partial<Outing> = {}): Outing {
   n++;
   return {
-    id: `o${n}`, ownerId: 'u1', startedAt: new Date().toISOString(), endedAt: null, mode: 'spinning', note: null, placeName: null,
+    id: `o${n}`, ownerId: 'u1', startedAt: new Date().toISOString(), endedAt: null, mode: 'spinning', note: null, placeName: null, conditions: {},
     companionIds: [], approx: null, exact: null, shareExact: false, ...over,
   };
 }
@@ -37,6 +38,7 @@ export function resetBackend() {
   backend.catches = [];
   backend.outings = [];
   backend.customSpecies = [];
+  backend.lures = [];
 }
 
 export const authMock = {
@@ -73,10 +75,11 @@ export async function apiMock() {
     listOutings: vi.fn(async (f: { userId?: string } = {}) =>
       backend.outings.filter((o) => !f.userId || o.ownerId === f.userId || o.companionIds.includes(f.userId)),
     ),
-    getOuting: vi.fn(async (id: string) => ({
-      outing: backend.outings.find((o) => o.id === id)!,
-      catches: backend.catches.filter((c) => c.outingId === id),
-    })),
+    getOuting: vi.fn(async (id: string) => {
+      const outing = backend.outings.find((o) => o.id === id);
+      if (!outing) throw new Error('not_found');
+      return { outing, catches: backend.catches.filter((c) => c.outingId === id) };
+    }),
     createOuting: vi.fn(async () => {}),
     endOuting: vi.fn(async () => {}),
     createCatch: vi.fn(async () => {}),
@@ -90,6 +93,14 @@ export async function apiMock() {
       backend.customSpecies.push(s);
       return s;
     }),
+    listLures: vi.fn(async () => backend.lures),
+    createLure: vi.fn(async (l: { id: string; name: string; kind: Lure['kind'] }) => {
+      const lure: Lure = { id: l.id, createdBy: backend.profile!.id, name: l.name, kind: l.kind, photoPath: `u1/lures/${l.id}.jpg`, photoUrl: 'https://foto/vinilo.jpg' };
+      backend.lures.push(lure);
+      return lure;
+    }),
+    deleteLure: vi.fn(async () => {}),
+    updateCatch: vi.fn(async () => {}),
     deleteOuting: vi.fn(async () => {}),
     updateOuting: vi.fn(async () => {}),
     deleteCatch: vi.fn(async () => {}),

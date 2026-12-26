@@ -1,8 +1,10 @@
-import { useId, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { capturable, findByName, normalizeName } from '../catalog/catalog';
 import { useCatalog } from '../catalog/CatalogProvider';
 import { RARITIES, RARITY_LABEL, type Habitat, type Rarity, type Species } from '../catalog/types';
 import { createCustomSpecies } from '../data/api';
+import { ErrorText } from '../ui/basics';
+import { Icon } from '../ui/icons';
 
 const capitalize = (s: string) => s.trim().charAt(0).toUpperCase() + s.trim().slice(1);
 
@@ -16,8 +18,7 @@ function CreateSpeciesForm({ initialName, onCreated, onCancel }: { initialName: 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function submit(e?: FormEvent) {
-    e?.preventDefault();
+  async function submit() {
     const clean = capitalize(name);
     if (!clean) return setError('Escribe el nombre del pez.');
     const existing = findByName(clean);
@@ -37,11 +38,11 @@ function CreateSpeciesForm({ initialName, onCreated, onCancel }: { initialName: 
 
   // Sin <form> propio: este bloque puede ir dentro de otro formulario.
   return (
-    <div className="create-species">
+    <div className="create-species" role="group" aria-label="Nueva especie">
       <strong>Nueva especie para la Pescadex</strong>
       <label className="field" htmlFor={`${ids}-n`}>
         Nombre
-        <input id={`${ids}-n`} value={name} maxLength={40} onChange={(e) => setName(e.target.value)} />
+        <input id={`${ids}-n`} autoFocus value={name} maxLength={40} onChange={(e) => setName(e.target.value)} />
       </label>
       <label className="field" htmlFor={`${ids}-s`}>
         Nombre científico (opcional)
@@ -63,7 +64,7 @@ function CreateSpeciesForm({ initialName, onCreated, onCancel }: { initialName: 
           </select>
         </label>
       </div>
-      {error && <p className="error">{error}</p>}
+      {error && <ErrorText>{error}</ErrorText>}
       <div className="row">
         <button type="button" className="btn" disabled={busy} onClick={() => void submit()}>Crear especie</button>
         <button type="button" className="btn secondary" onClick={onCancel}>Cancelar</button>
@@ -77,6 +78,22 @@ export function SpeciesPicker({ value, onChange }: { value: Species | null; onCh
   const [q, setQ] = useState('');
   const [creating, setCreating] = useState(false);
   const inputId = useId();
+  const input = useRef<HTMLInputElement>(null);
+  const change = useRef<HTMLButtonElement>(null);
+  const touched = useRef(false);
+
+  // Al elegir o cambiar, el campo desaparece: el foco pasa a lo que lo sustituye.
+  useEffect(() => {
+    if (!touched.current) return;
+    touched.current = false;
+    (value ? change.current : input.current)?.focus();
+  }, [value, creating]);
+
+  const pick = (s: Species | null) => {
+    touched.current = true;
+    onChange(s);
+  };
+
   const results = useMemo(() => {
     const n = normalizeName(q);
     if (!n) return [];
@@ -88,9 +105,12 @@ export function SpeciesPicker({ value, onChange }: { value: Species | null; onCh
       <div className="field">
         <span>Especie</span>
         <div className="picked">
-          <strong>{value.commonName}</strong> {value.scientificName && <em className="muted">{value.scientificName}</em>}
-          {value.legal === 'regulada' && <p className="legal-inline">⚠️ {value.legalNote}</p>}
-          <button type="button" className="chip" onClick={() => onChange(null)}>Cambiar</button>
+          <div className="grow">
+            <strong>{value.commonName}</strong>
+            {value.scientificName && <em lang="la">{value.scientificName}</em>}
+          </div>
+          <button ref={change} type="button" className="chip" aria-label="Cambiar especie" onClick={() => pick(null)}>Cambiar</button>
+          {value.legal === 'regulada' && <p className="legal-inline"><Icon name="aviso" size={18} /><span>{value.legalNote}</span></p>}
         </div>
       </div>
     );
@@ -99,33 +119,58 @@ export function SpeciesPicker({ value, onChange }: { value: Species | null; onCh
     return (
       <CreateSpeciesForm
         initialName={q}
-        onCancel={() => setCreating(false)}
+        onCancel={() => {
+          touched.current = true;
+          setCreating(false);
+        }}
         onCreated={(s) => {
           setCreating(false);
           setQ('');
-          onChange(s);
+          pick(s);
         }}
       />
     );
   }
+  const searching = q.trim() !== '';
   return (
     <div className="field">
       <label htmlFor={inputId}>Buscar especie</label>
-      <input id={inputId} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Dorada, lubina, barbo…" autoComplete="off" />
-      <div className="picker-results">
-        {results.map((s) => (
-          <button type="button" key={s.id} className="picker-option" onClick={() => onChange(s)}>
-            {s.commonName} {s.legal === 'regulada' && '⚠️'}
-            {s.scientificName && <span className="muted"> · {s.scientificName}</span>}
-          </button>
-        ))}
-        {q.trim() && results.length === 0 && (
-          <>
-            <p className="muted">No está en la Pescadex.</p>
-            <button type="button" className="btn secondary" onClick={() => setCreating(true)}>{`Crear «${q.trim()}»`}</button>
-          </>
-        )}
-      </div>
+      <input
+        ref={input}
+        id={inputId}
+        value={q}
+        placeholder="Dorada, lubina, barbo…"
+        autoComplete="off"
+        enterKeyHint="search"
+        aria-describedby={`${inputId}-n`}
+        onChange={(e) => setQ(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key !== 'Enter') return;
+          e.preventDefault(); // que Intro no envíe el formulario a medias
+          if (results.length === 1) pick(results[0]);
+        }}
+      />
+      <span id={`${inputId}-n`} role="status" className={searching && results.length === 0 ? 'hint' : 'sr-only'}>
+        {!searching ? '' : results.length === 0 ? 'No está en la Pescadex. Puedes añadirla tú.' : results.length === 1 ? '1 resultado' : `${results.length} resultados`}
+      </span>
+      {results.length > 0 && (
+        <ul className="rows picker-results">
+          {results.map((s) => (
+            <li key={s.id}>
+              <button type="button" className="row-link" onClick={() => pick(s)}>
+                <span>
+                  <strong>{s.commonName}</strong>
+                  {s.scientificName && <small lang="la">{s.scientificName}</small>}
+                </span>
+                {s.legal === 'regulada' && <span className="tag warn">Regulada</span>}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {searching && results.length === 0 && (
+        <button type="button" className="btn secondary" onClick={() => setCreating(true)}>{`Crear «${q.trim()}»`}</button>
+      )}
     </div>
   );
 }

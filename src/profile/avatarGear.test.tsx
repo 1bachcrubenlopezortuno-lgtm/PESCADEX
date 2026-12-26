@@ -67,7 +67,7 @@ describe('equipo', () => {
     backend.catches = [makeCatch({ id: 'c-g', gear: 'Caña surf 4,20' })];
     renderApp('/captura/c-g');
     expect(await screen.findByText('Caña surf 4,20')).toBeInTheDocument();
-    expect(screen.getByText(/Equipo:/)).toBeInTheDocument();
+    expect(screen.getByText('Equipo')).toBeInTheDocument();
   });
 
   test('también en los peces de una jornada pasada', async () => {

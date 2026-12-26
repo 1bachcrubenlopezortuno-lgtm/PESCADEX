@@ -1,3 +1,5 @@
+import type { Conditions } from '../outings/conditions';
+
 export interface Profile {
   id: string;
   displayName: string;
@@ -30,6 +32,7 @@ export interface Outing {
   mode: OutingMode;
   note: string | null;
   placeName: string | null;
+  conditions: Conditions;
   companionIds: string[];
   approx: LatLng | null;
   exact: LatLng | null;
@@ -53,6 +56,7 @@ export interface Catch {
   /** Rutas en el almacenamiento, en el mismo orden que photoUrls. */
   photoPaths: string[];
   gear: string | null;
+  lureId: string | null;
 }
 
 export interface NewCatch {
@@ -64,6 +68,7 @@ export interface NewCatch {
   lengthCm?: number;
   bait?: string;
   gear?: string;
+  lureId?: string | null;
   note?: string;
   shareExact: boolean;
   location: LatLng | null;
@@ -79,4 +84,27 @@ export interface NewOuting {
   shareExact: boolean;
   note?: string;
   placeName?: string;
+  conditions?: Conditions;
+}
+
+export type LureKind = 'vinilo' | 'minnow' | 'paseante' | 'popper' | 'jig' | 'cucharilla' | 'pluma' | 'otro';
+
+export const LURE_KIND_LABEL: Record<LureKind, string> = {
+  vinilo: 'Vinilo',
+  minnow: 'Minnow',
+  paseante: 'Paseante',
+  popper: 'Popper',
+  jig: 'Jig',
+  cucharilla: 'Cucharilla',
+  pluma: 'Pluma',
+  otro: 'Otro',
+};
+
+export interface Lure {
+  id: string;
+  createdBy: string;
+  name: string;
+  kind: LureKind;
+  photoPath: string;
+  photoUrl: string;
 }

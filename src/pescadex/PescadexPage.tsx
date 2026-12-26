@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
+import { normalizeName } from '../catalog/catalog';
 import { useCatalog } from '../catalog/CatalogProvider';
 import { RARITIES, RARITY_LABEL, type Habitat, type Rarity } from '../catalog/types';
 import { listOutings, toGameCatch } from '../data/api';
@@ -7,18 +9,41 @@ import { levelInfo } from '../game/levels';
 import { isValidCatch, totalXp } from '../game/xp';
 import { pescadexProgress, unlockedSpeciesIds } from '../game/pescadex';
 import { Avatar } from '../ui/Avatar';
+import { ErrorText, ProgressBar, Segmented, usePageTitle } from '../ui/basics';
+import { Icon } from '../ui/icons';
 import { SpeciesCard } from './SpeciesCard';
 import { useMyCatches } from './useMyCatches';
 
 type Status = 'todas' | 'capturadas' | 'pendientes';
+const STATUS: { id: Status; label: string }[] = [
+  { id: 'todas', label: 'Todas' },
+  { id: 'capturadas', label: 'Capturadas' },
+  { id: 'pendientes', label: 'Pendientes' },
+];
 
 export function PescadexPage() {
   const { profile } = useAuth();
   const { catches, loading, error } = useMyCatches(profile!.id);
   const { species: SPECIES } = useCatalog();
-  const [habitat, setHabitat] = useState<Habitat | null>(null);
-  const [rarity, setRarity] = useState<Rarity | ''>('');
-  const [status, setStatus] = useState<Status>('todas');
+  usePageTitle('Pescadex');
+  // Los filtros van en la dirección: así siguen puestos al volver de una ficha.
+  const [params, setParams] = useSearchParams();
+  const q = params.get('q') ?? '';
+  const habitat = params.get('medio') as Habitat | null;
+  const rarity = (params.get('rareza') ?? '') as Rarity | '';
+  const status = (params.get('estado') ?? 'todas') as Status;
+  const active = (habitat ? 1 : 0) + (rarity ? 1 : 0);
+  const [showFilters, setShowFilters] = useState(active > 0);
+  const setFilter = (key: string, value: string | null) =>
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (value) next.set(key, value);
+        else next.delete(key);
+        return next;
+      },
+      { replace: true },
+    );
 
   const [outingCount, setOutingCount] = useState(0);
   useEffect(() => {
@@ -42,49 +67,67 @@ export function PescadexPage() {
   }, [catches]);
   const lvl = levelInfo(totalXp(game, outingCount));
 
+  const needle = normalizeName(q);
   const visible = SPECIES.filter(
     (s) =>
+      (!needle || normalizeName(s.commonName).includes(needle) || normalizeName(s.scientificName).includes(needle)) &&
       (!habitat || s.habitats.includes(habitat)) &&
       (!rarity || s.rarity === rarity) &&
-      (status === 'todas' || (status === 'capturadas') === unlocked.has(s.id)),
+      (status === 'todas' || (status === 'capturadas' ? unlocked.has(s.id) : !unlocked.has(s.id) && s.legal !== 'protegida')),
   );
 
   return (
     <div>
       <header className="pescadex-header">
-        <Avatar profile={profile!} size={46} />
         <div className="who">
           <h1>Pescadex</h1>
-          <p className="level">{`Nv. ${lvl.level} · ${lvl.title}`}</p>
+          <p className="level">{`Nivel ${lvl.level}, ${lvl.title}`}</p>
         </div>
-        <div className="ring" style={{ ['--p' as string]: progress.percent }} aria-hidden="true"><span>{progress.percent}%</span></div>
+        <Link to="/perfil" className="avatar-link" aria-label="Tu perfil"><Avatar profile={profile!} size={48} /></Link>
       </header>
-      {!loading && (
-        <div className="progress">
-          <div className="progress-bar"><div style={{ width: `${progress.percent}%` }} /></div>
-          <span>{`${progress.unlocked}/${progress.total} (${progress.percent}%)`}</span>
+      <div className="progress" aria-busy={loading}>
+        <p className="progress-count">
+          {loading ? <span className="skeleton line" /> : <><strong>{progress.unlocked}</strong>{` de ${progress.total} especies`}</>}
+        </p>
+        <ProgressBar value={progress.unlocked} max={progress.total} label="Especies capturadas" />
+      </div>
+      {error && <ErrorText>{error}</ErrorText>}
+
+      <div className="finder" role="search">
+        <div className="search">
+          <Icon name="buscar" size={20} />
+          <input type="search" aria-label="Buscar en la Pescadex" placeholder="Buscar pez" value={q} autoComplete="off" enterKeyHint="search" onChange={(e) => setFilter('q', e.target.value)} />
         </div>
-      )}
-      {error && <p className="error">{error}</p>}
-      <div className="filters">
+        <button type="button" className="chip" aria-expanded={showFilters} aria-controls="filtros" onClick={() => setShowFilters((v) => !v)}>
+          <Icon name="filtros" size={20} />
+          Filtros{active > 0 && ` (${active})`}
+        </button>
+      </div>
+      <div id="filtros" className="filters" hidden={!showFilters}>
         {([['mar', 'Mar'], ['dulce', 'Agua dulce']] as const).map(([h, label]) => (
-          <button key={h} className={`chip${habitat === h ? ' on' : ''}`} aria-pressed={habitat === h} onClick={() => setHabitat(habitat === h ? null : h)}>
+          <button key={h} type="button" className="chip" aria-pressed={habitat === h} onClick={() => setFilter('medio', habitat === h ? null : h)}>
             {label}
           </button>
         ))}
-        <select aria-label="Rareza" value={rarity} onChange={(e) => setRarity(e.target.value as Rarity | '')}>
+        <select aria-label="Rareza" value={rarity} onChange={(e) => setFilter('rareza', e.target.value)}>
           <option value="">Todas las rarezas</option>
           {RARITIES.map((r) => <option key={r} value={r}>{RARITY_LABEL[r]}</option>)}
         </select>
-        <select aria-label="Estado" value={status} onChange={(e) => setStatus(e.target.value as Status)}>
-          <option value="todas">Todas</option>
-          <option value="capturadas">Capturadas</option>
-          <option value="pendientes">Pendientes</option>
-        </select>
       </div>
-      <div className="species-grid">
-        {visible.map((s) => <SpeciesCard key={s.id} species={s} unlocked={unlocked.has(s.id)} photoUrl={photos.get(s.id)?.url} />)}
-      </div>
+      <Segmented label="Estado" options={STATUS} value={status} onChange={(v) => setFilter('estado', v === 'todas' ? null : v)} />
+
+      <h2 className="sr-only">Especies</h2>
+      <p className="hint result-count" role="status">{`${visible.length} ${visible.length === 1 ? 'especie' : 'especies'}`}</p>
+      {visible.length ? (
+        <ul className="species-grid">
+          {visible.map((s) => <li key={s.id}><SpeciesCard species={s} unlocked={unlocked.has(s.id)} photoUrl={photos.get(s.id)?.url} /></li>)}
+        </ul>
+      ) : (
+        <div className="empty">
+          <p>{status === 'capturadas' && !q && !active ? 'Todavía no has capturado ninguna especie. Registra tu primer pez con foto.' : 'Ningún pez coincide con lo que buscas.'}</p>
+          <button type="button" className="btn secondary" onClick={() => setParams({}, { replace: true })}>Quitar filtros</button>
+        </div>
+      )}
     </div>
   );
 }

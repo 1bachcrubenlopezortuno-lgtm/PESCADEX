@@ -14,6 +14,8 @@
     "gen:seed": "tsx scripts/gen-species-seed.ts"
   },
   "dependencies": {
+    "@fontsource-variable/atkinson-hyperlegible-next": "^6.0.0",
+    "@fontsource-variable/sora": "^6.0.0",
     "@supabase/supabase-js": "^2.119.2",
     "browser-image-compression": "^2.0.2",
     "leaflet": "^1.9.4",

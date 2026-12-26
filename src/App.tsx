@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import { useEffect, useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react';
+import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import { AuthProvider, useAuth, type AuthStatus } from './auth/AuthProvider';
 import { CatalogProvider } from './catalog/CatalogProvider';
 import { JoinPage } from './auth/JoinPage';
@@ -11,22 +11,60 @@ import { OutingPage } from './outings/OutingPage';
 import { PescadexPage } from './pescadex/PescadexPage';
 import { SpeciesPage } from './pescadex/SpeciesPage';
 import { ProfilePage } from './profile/ProfilePage';
+import { HallPage } from './lures/HallPage';
 import { RankingPage } from './ranking/RankingPage';
+import { ErrorText, Loading } from './ui/basics';
 import { TabBar } from './ui/TabBar';
 
-const HOME: Record<Exclude<AuthStatus, 'loading'>, string> = { signed_out: '/login', needs_join: '/unirse', member: '/' };
+const HOME: Record<Exclude<AuthStatus, 'loading' | 'offline'>, string> = { signed_out: '/login', needs_join: '/unirse', member: '/' };
 
 function Gate({ want, children }: { want: AuthStatus; children: ReactNode }) {
-  const { status } = useAuth();
-  if (status === 'loading') return <p className="content muted">Cargando…</p>;
+  const { status, refresh, signOut } = useAuth();
+  if (status === 'loading') return <main className="content"><Loading /></main>;
+  if (status === 'offline')
+    return (
+      <main className="content auth-page">
+        <h1>Sin conexión</h1>
+        <ErrorText>No hay conexión con la Pescadex. Comprueba la cobertura y vuelve a intentarlo.</ErrorText>
+        <button className="btn block" onClick={() => void refresh()}>Reintentar</button>
+        <button className="btn secondary block" onClick={() => void signOut()}>Cerrar sesión</button>
+      </main>
+    );
   if (status !== want) return <Navigate to={HOME[status]} replace />;
   return <>{children}</>;
 }
 
+/** Al cambiar de pantalla: foco al contenido y arriba del todo; al volver atrás, donde estabas. */
+function useScreenChange(main: RefObject<HTMLElement>) {
+  const { pathname, key } = useLocation();
+  const type = useNavigationType();
+  const positions = useRef(new Map<string, number>());
+  const current = useRef(key);
+  const lastPath = useRef(pathname);
+
+  useEffect(() => {
+    window.history.scrollRestoration = 'manual';
+    const save = () => positions.current.set(current.current, window.scrollY);
+    window.addEventListener('scroll', save, { passive: true });
+    return () => window.removeEventListener('scroll', save);
+  }, []);
+
+  useLayoutEffect(() => {
+    current.current = key;
+    if (lastPath.current === pathname) return;
+    lastPath.current = pathname;
+    main.current?.focus({ preventScroll: true });
+    window.scrollTo(0, type === 'POP' ? (positions.current.get(key) ?? 0) : 0);
+  }, [pathname, key, type, main]);
+}
+
 function Shell() {
+  const main = useRef<HTMLElement>(null);
+  useScreenChange(main);
   return (
     <div className="shell">
-      <main className="content">
+      <a className="skip" href="#contenido" onClick={(e) => { e.preventDefault(); main.current?.focus(); }}>Saltar al contenido</a>
+      <main className="content" id="contenido" ref={main} tabIndex={-1}>
         <Outlet />
       </main>
       <TabBar />
@@ -47,9 +85,11 @@ export function AppRoutes() {
         <Route path="/jornada/:id" element={<OutingPage />} />
         <Route path="/registrar" element={<RegisterPage />} />
         <Route path="/captura/:id" element={<CatchPage />} />
+        <Route path="/salon" element={<HallPage />} />
         <Route path="/ranking" element={<RankingPage />} />
         <Route path="/perfil" element={<ProfilePage />} />
         <Route path="/perfil/:userId" element={<ProfilePage />} />
+        <Route path="*" element={<><h1>Esta página no existe</h1><Link className="btn" to="/">Ir a la Pescadex</Link></>} />
       </Route>
     </Routes>
     </CatalogProvider>

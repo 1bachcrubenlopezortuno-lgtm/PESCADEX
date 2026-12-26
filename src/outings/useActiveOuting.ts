@@ -3,6 +3,7 @@ import { useAuth } from '../auth/AuthProvider';
 import { useGeolocation } from '../catches/useGeolocation';
 import { createOuting, endOuting, listOutings } from '../data/api';
 import type { LatLng, Outing, OutingMode } from '../data/types';
+import type { Conditions } from './conditions';
 
 export const ACTIVE_WINDOW_MS = 18 * 3600_000;
 
@@ -15,6 +16,8 @@ export interface StartInput {
   companionIds: string[];
   shareExact: boolean;
   note?: string;
+  placeName?: string;
+  conditions?: Conditions;
 }
 
 export function useActiveOuting() {
@@ -48,13 +51,14 @@ export function useActiveOuting() {
         endedAt: null,
         mode: input.mode,
         note: input.note ?? null,
-        placeName: null,
+        placeName: input.placeName ?? null,
+        conditions: input.conditions ?? {},
         companionIds: input.companionIds,
         approx: null,
         exact: location,
         shareExact: input.shareExact,
       };
-      await createOuting({ id: outing.id, startedAt: outing.startedAt, mode: input.mode, companionIds: input.companionIds, location, shareExact: input.shareExact, note: input.note });
+      await createOuting({ id: outing.id, startedAt: outing.startedAt, mode: input.mode, companionIds: input.companionIds, location, shareExact: input.shareExact, note: input.note, placeName: input.placeName, conditions: input.conditions });
       setActive(outing);
       return outing;
     },

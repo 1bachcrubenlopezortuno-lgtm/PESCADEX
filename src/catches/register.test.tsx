@@ -95,7 +95,7 @@ test('sin foto se guarda pero no puntúa', async () => {
   renderApp('/registrar');
   await pickSpecies('dora', /Dorada/);
   await userEvent.click(screen.getByRole('button', { name: 'Guardar captura' }));
-  expect(await screen.findByText('Guardada sin foto · no puntúa')).toBeInTheDocument();
+  expect(await screen.findByText('Captura guardada sin foto')).toBeInTheDocument();
 });
 
 test('si falla la subida de la foto la captura queda guardada sin foto', async () => {

@@ -1,7 +1,8 @@
 import type { Habitat, Rarity, Species } from '../catalog/types';
 import type { GameCatch } from '../game/xp';
+import { parseConditions, type Conditions } from '../outings/conditions';
 import { supabase } from './supabase';
-import type { Catch, LatLng, NewCatch, NewOuting, Outing, Profile } from './types';
+import type { Catch, LatLng, Lure, LureKind, NewCatch, NewOuting, Outing, Profile } from './types';
 
 const PHOTO_BUCKET = 'catch-photos';
 
@@ -36,7 +37,8 @@ async function currentUserId(): Promise<string> {
 
 // ---------- Perfiles ----------
 export async function getMyProfile(): Promise<Profile | null> {
-  const { data: auth } = await supabase.auth.getUser();
+  const { data: auth, error: authError } = await supabase.auth.getUser();
+  fail(authError);
   if (!auth.user) return null;
   const { data, error } = await supabase.from('profiles').select('*').eq('id', auth.user.id).maybeSingle();
   fail(error);
@@ -71,7 +73,7 @@ export async function updateMyAvatar(path: string | null): Promise<void> {
 // ---------- Jornadas ----------
 export async function createOuting(o: NewOuting): Promise<void> {
   const { error } = await supabase.from('outings').upsert(
-    { id: o.id, started_at: o.startedAt, ended_at: o.endedAt ?? null, mode: o.mode, note: o.note ?? null, place_name: o.placeName?.trim() || null, share_exact: o.shareExact },
+    { id: o.id, started_at: o.startedAt, ended_at: o.endedAt ?? null, mode: o.mode, note: o.note ?? null, place_name: o.placeName?.trim() || null, conditions: o.conditions ?? {}, share_exact: o.shareExact },
     { onConflict: 'id', ignoreDuplicates: true },
   );
   fail(error);
@@ -117,6 +119,7 @@ export interface OutingPatch {
   mode: Outing['mode'];
   note?: string;
   placeName?: string;
+  conditions: Conditions;
   companionIds: string[];
   location: LatLng | null;
 }
@@ -124,7 +127,7 @@ export interface OutingPatch {
 export async function updateOuting(id: string, p: OutingPatch): Promise<void> {
   const { error } = await supabase
     .from('outings')
-    .update({ started_at: p.startedAt, ended_at: p.endedAt ?? null, mode: p.mode, note: p.note?.trim() || null, place_name: p.placeName?.trim() || null })
+    .update({ started_at: p.startedAt, ended_at: p.endedAt ?? null, mode: p.mode, note: p.note?.trim() || null, place_name: p.placeName?.trim() || null, conditions: p.conditions })
     .eq('id', id);
   fail(error);
   const { data } = await supabase.from('outing_companions').select('user_id').eq('outing_id', id);
@@ -153,6 +156,7 @@ function toOuting(r: Row): Outing {
     mode: r.mode,
     note: r.note,
     placeName: r.place_name ?? null,
+    conditions: parseConditions(r.conditions),
     companionIds: (r.outing_companions ?? []).map((c: Row) => c.user_id),
     approx: latLng(r.approx_lat, r.approx_lng),
     exact: exact ? latLng(exact.lat, exact.lng) : null,
@@ -185,6 +189,7 @@ export async function createCatch(c: NewCatch): Promise<void> {
       length_cm: c.lengthCm ?? null,
       bait: c.bait?.trim() || null,
       gear: c.gear?.trim() || null,
+      lure_id: c.lureId ?? null,
       note: c.note?.trim() || null,
       share_exact: c.shareExact,
     },
@@ -195,6 +200,25 @@ export async function createCatch(c: NewCatch): Promise<void> {
     const { error: e2 } = await supabase.from('catch_locations').upsert({ catch_id: c.id, ...c.location });
     fail(e2);
   }
+}
+
+export type CatchPatch = Pick<NewCatch, 'weightG' | 'lengthCm' | 'bait' | 'gear' | 'lureId' | 'note' | 'shareExact' | 'speciesId'>;
+
+export async function updateCatch(id: string, c: CatchPatch): Promise<void> {
+  const { error } = await supabase
+    .from('catches')
+    .update({
+      species_id: c.speciesId,
+      weight_g: c.weightG ?? null,
+      length_cm: c.lengthCm ?? null,
+      bait: c.bait?.trim() || null,
+      gear: c.gear?.trim() || null,
+      lure_id: c.lureId ?? null,
+      note: c.note?.trim() || null,
+      share_exact: c.shareExact,
+    })
+    .eq('id', id);
+  fail(error);
 }
 
 export async function addCatchPhoto(catchId: string, photo: Blob): Promise<void> {
@@ -234,6 +258,7 @@ async function toCatches(rows: Row[]): Promise<Catch[]> {
       photoUrls: photos.map((p: Row) => urls.get(p.path) ?? ''), // una entrada por foto aunque falle la firma (el recuento da la XP)
       photoPaths: photos.map((p: Row) => p.path as string),
       gear: r.gear ?? null,
+      lureId: r.lure_id ?? null,
     };
   });
 }
@@ -310,4 +335,34 @@ export async function createCustomSpecies(n: NewSpecies): Promise<Species> {
     .single();
   fail(error);
   return toSpecies(data);
+}
+
+// ---------- Señuelos (salón de la fama) ----------
+export async function listLures(): Promise<Lure[]> {
+  const { data, error } = await supabase.from('lures').select('*').order('created_at');
+  fail(error);
+  const rows = data ?? [];
+  if (!rows.length) return [];
+  const signed = await supabase.storage.from(PHOTO_BUCKET).createSignedUrls(rows.map((r: Row) => r.photo_path as string), 3600);
+  const urls = new Map((signed.data ?? []).map((s) => [s.path, s.signedUrl]));
+  return rows.map((r: Row) => ({ id: r.id, createdBy: r.created_by, name: r.name, kind: r.kind as LureKind, photoPath: r.photo_path, photoUrl: urls.get(r.photo_path) ?? '' }));
+}
+
+/** `id` lo pone quien llama: si falla y se reintenta, no se duplica. */
+export async function createLure(l: { id: string; name: string; kind: LureKind; photo: Blob }): Promise<Lure> {
+  const uid = await currentUserId();
+  const path = `${uid}/lures/${crypto.randomUUID()}.jpg`;
+  fail((await supabase.storage.from(PHOTO_BUCKET).upload(path, l.photo, { contentType: 'image/jpeg' })).error);
+  const { error } = await supabase.from('lures').insert({ id: l.id, name: l.name.trim(), kind: l.kind, photo_path: path });
+  if (error) {
+    await supabase.storage.from(PHOTO_BUCKET).remove([path]);
+    fail(error);
+  }
+  const { data } = await supabase.storage.from(PHOTO_BUCKET).createSignedUrl(path, 3600);
+  return { id: l.id, createdBy: uid, name: l.name.trim(), kind: l.kind, photoPath: path, photoUrl: data?.signedUrl ?? '' };
+}
+
+export async function deleteLure(l: Lure): Promise<void> {
+  fail((await supabase.from('lures').delete().eq('id', l.id)).error);
+  await supabase.storage.from(PHOTO_BUCKET).remove([l.photoPath]).catch(() => {});
 }

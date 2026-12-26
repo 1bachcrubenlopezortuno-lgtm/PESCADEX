@@ -1,4 +1,5 @@
 import type { Species } from '../catalog/types';
+import { Icon } from '../ui/icons';
 import { FishSilhouette } from './FishSilhouette';
 
 // Ilustraciones en src/catalog/art/<id>.<ext>; las que falten usan el pez genérico.
@@ -11,26 +12,19 @@ export function speciesImage(id: string): string | undefined {
   return ART[id];
 }
 
-/** Dibujo de la especie: interrogación si no está capturada, ilustración (o pez genérico) si lo está. */
-export function SpeciesArt({ species, revealed, size = 64, photoUrl }: { species: Species; revealed: boolean; size?: number; photoUrl?: string }) {
+/** Imagen de la especie: interrogación sin capturar; tu foto, la ilustración o un pez genérico si ya la tienes. Llena su contenedor. */
+export function SpeciesArt({ species, revealed, photoUrl }: { species: Species; revealed: boolean; photoUrl?: string }) {
   if (!revealed) {
     return (
-      <span className="art art-unknown" data-testid="art-unknown" style={{ width: size, height: size, fontSize: size * 0.55 }} aria-hidden="true">
-        {species.legal === 'protegida' ? '🔒' : '?'}
+      <span className="art art-unknown" data-testid="art-unknown" aria-hidden="true">
+        {species.legal === 'protegida' ? <Icon name="candado" size={32} /> : '?'}
       </span>
     );
   }
-  if (photoUrl) {
-    return (
-      <span className="art art-photo" data-testid="art-revealed" style={{ width: size, height: size }} aria-hidden="true">
-        <img src={photoUrl} alt="" width={size} height={size} loading="lazy" />
-      </span>
-    );
-  }
-  const img = ART[species.id];
+  const img = photoUrl ?? ART[species.id];
   return (
-    <span className="art art-revealed" data-testid="art-revealed" style={{ width: size, height: size }} aria-hidden="true">
-      {img ? <img src={img} alt="" width={size} height={size} /> : <FishSilhouette species={species} revealed size={size} />}
+    <span className={`art ${photoUrl ? 'art-photo' : 'art-drawing'}`} data-testid="art-revealed" aria-hidden="true">
+      {img ? <img src={img} alt="" loading="lazy" /> : <FishSilhouette species={species} revealed size={72} />}
     </span>
   );
 }

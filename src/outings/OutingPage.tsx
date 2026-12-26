@@ -2,11 +2,16 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
 import { SPECIES_BY_ID } from '../catalog/catalog';
-import { deleteOuting, getOuting, listProfiles, updateOuting } from '../data/api';
+import { deleteOuting, getOuting, listLures, listProfiles, updateOuting } from '../data/api';
+import { Avatar } from '../ui/Avatar';
+import { conditionLabels } from './conditions';
+import { OutingScene } from './OutingScene';
 import { PastOutingForm } from './PastOutingForm';
-import { OUTING_MODE_LABEL, type Catch, type Outing, type Profile } from '../data/types';
-import { ConfirmBox } from '../ui/ConfirmBox';
-import { formatDateTime, formatWeight } from '../ui/format';
+import { OUTING_MODE_LABEL, type Catch, type Lure, type Outing, type Profile } from '../data/types';
+import { BackLink, ErrorText, Loading, usePageTitle } from '../ui/basics';
+import { DangerAction } from '../ui/DangerAction';
+import { Icon } from '../ui/icons';
+import { formatDay, formatTime, formatWeight } from '../ui/format';
 import { LocationLine } from '../ui/LocationLine';
 
 export function OutingPage() {
@@ -15,8 +20,9 @@ export function OutingPage() {
   const navigate = useNavigate();
   const [data, setData] = useState<{ outing: Outing; catches: Catch[] } | null>(null);
   const [profiles, setProfiles] = useState<Profile[]>([]);
+  const [lures, setLures] = useState<Lure[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [confirming, setConfirming] = useState(false);
+  usePageTitle(data?.outing.placeName ?? 'Jornada');
   const [editing, setEditing] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
 
@@ -27,22 +33,54 @@ export function OutingPage() {
         setProfiles(p);
       })
       .catch(() => setError('No se encontró la jornada.'));
+    listLures().then(setLures).catch(() => {});
   }, [id, reloadKey]);
 
-  if (error) return <p className="error">{error}</p>;
-  if (!data) return <p className="muted">Cargando…</p>;
+  if (error) return <><BackLink to="/cuaderno" /><ErrorText>{error}</ErrorText></>;
+  if (!data) return <Loading what="Cargando la jornada…" />;
   const { outing, catches } = data;
   const me = profile!.id;
   const name = (uid: string) => profiles.find((p) => p.id === uid)?.displayName ?? '¿?';
   const isOwner = outing.ownerId === me;
   const isParticipant = isOwner || outing.companionIds.includes(me);
   const othersWithCatches = [...new Set(catches.filter((c) => c.userId !== outing.ownerId).map((c) => c.userId))];
+  const speciesName = (c: Catch) => SPECIES_BY_ID[c.speciesId]?.commonName ?? c.speciesId;
+  const best = catches.reduce<Catch | null>((b, c) => ((c.weightG ?? 0) > (b?.weightG ?? 0) ? c : b), null);
+  const used = [...new Set(catches.map((c) => c.bait).filter((b): b is string => Boolean(b)))]
+    .map((text) => {
+      const mine = catches.filter((c) => c.bait === text);
+      return { text, n: mine.length, lure: lures.find((l) => mine.some((c) => c.lureId === l.id)) };
+    })
+    .sort((a, b) => b.n - a.n);
   const ownCount = catches.length - catches.filter((c) => c.userId !== outing.ownerId).length;
 
   return (
     <div>
-      <Link to="/cuaderno" className="muted">← Cuaderno</Link>
-      <h1>{OUTING_MODE_LABEL[outing.mode]} · {formatDateTime(outing.startedAt)}</h1>
+      <BackLink to="/cuaderno" />
+      {!editing && (
+        <>
+          <header className="outing-head">
+            <OutingScene mode={outing.mode} conditions={outing.conditions} startedAt={outing.startedAt} />
+            <h1>{outing.placeName ?? OUTING_MODE_LABEL[outing.mode]}</h1>
+            <p>{formatDay(outing.startedAt)}</p>
+            <p className="muted">{outing.endedAt ? `De ${formatTime(outing.startedAt)} a ${formatTime(outing.endedAt)}` : `Desde las ${formatTime(outing.startedAt)}, sin terminar`}</p>
+            <ul className="tags" aria-label="Cómo estaba el día">
+              {[OUTING_MODE_LABEL[outing.mode], ...conditionLabels(outing.conditions)].map((t) => <li key={t} className="tag">{t}</li>)}
+            </ul>
+          </header>
+          {outing.note && <p className="lead">{outing.note}</p>}
+
+          <h2>Participantes</h2>
+          <ul className="crew">
+            {[outing.ownerId, ...outing.companionIds].map((uid) => {
+              const p = profiles.find((x) => x.id === uid);
+              return p && (
+                <li key={uid}><Link to={`/perfil/${uid}`}><Avatar profile={p} size={56} decorative />{uid === me ? 'Tú' : p.displayName}</Link></li>
+              );
+            })}
+          </ul>
+        </>
+      )}
       {editing && (
         <PastOutingForm
           initial={outing}
@@ -55,6 +93,7 @@ export function OutingPage() {
               mode: o.mode,
               note: o.note,
               placeName: o.placeName,
+              conditions: o.conditions ?? {},
               companionIds: o.companionIds,
               location: o.location,
             });
@@ -63,57 +102,69 @@ export function OutingPage() {
           }}
         />
       )}
-      <div className="card">
-        {outing.placeName && <p><strong>Sitio:</strong> {outing.placeName}</p>}
-        <p><strong>Participantes:</strong> {[outing.ownerId, ...outing.companionIds].map(name).join(', ')}</p>
-        <p><strong>Duración:</strong> {outing.endedAt ? `hasta ${formatDateTime(outing.endedAt)}` : 'en curso'}</p>
-        <LocationLine exact={outing.exact} approx={outing.approx} />
-        {outing.note && <p>{outing.note}</p>}
-      </div>
-
-      <h2>Capturas ({catches.length})</h2>
-      {isParticipant && <Link className="btn block" to={`/registrar?jornada=${outing.id}`}>Añadir captura</Link>}
-      {catches.length === 0 && <p className="muted">Jornada en blanco. ¡Otra vez será!</p>}
-      <ul className="list" style={{ marginTop: 12 }}>
-        {catches.map((c) => (
-          <li key={c.id}>
-            <Link className="card outing-row" to={`/captura/${c.id}`}>
-              <span>
-                <strong>{SPECIES_BY_ID[c.speciesId]?.commonName ?? c.speciesId}</strong>
-                <span className="muted"> · {name(c.userId)}{c.weightG ? ` · ${formatWeight(c.weightG)}` : ''}</span>
-              </span>
-              {c.photoUrls.length === 0 && <span className="tag">Sin foto</span>}
+      {!editing && (
+        <>
+          <h2>{catches.length === 0 ? 'Capturas' : catches.length === 1 ? '1 captura' : `${catches.length} capturas`}</h2>
+          {best?.weightG && (
+            <Link className="best" data-testid="best" to={`/captura/${best.id}`}>
+              <span>La pieza del día</span>
+              <strong>{speciesName(best)}</strong>
+              <span>{formatWeight(best.weightG)}, {best.userId === me ? 'la sacaste tú' : `la sacó ${name(best.userId)}`}</span>
             </Link>
-          </li>
-        ))}
-      </ul>
+          )}
+          {isParticipant && <Link className="btn block" to={`/registrar?jornada=${outing.id}`}>Añadir captura</Link>}
+          {catches.length === 0 && <p className="muted">En blanco: no hay capturas en esta jornada.</p>}
+          <ul className="catch-grid">
+            {catches.map((c) => {
+              const photo = c.photoUrls.find(Boolean);
+              return (
+                <li key={c.id}>
+                  <Link className="catch-card" to={`/captura/${c.id}`}>
+                    {photo ? <img src={photo} alt="" loading="lazy" /> : <span className="no-photo"><Icon name="camara" size={28} />Sin foto</span>}
+                    <strong>{speciesName(c)}</strong>
+                    <small>{[c.weightG && formatWeight(c.weightG), c.userId === me ? 'Tú' : name(c.userId)].filter(Boolean).join(', ')}</small>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
 
-      {isOwner && !editing && (
-        <button className="btn secondary block" style={{ marginTop: 20 }} onClick={() => setEditing(true)}>Editar jornada</button>
+          {used.length > 0 && (
+            <>
+              <h2 id="used">Con qué se pescó</h2>
+              <ul className="rows" aria-labelledby="used">
+                {used.map(({ text, n, lure }) => (
+                  <li key={text} className="row-link">
+                    {lure?.photoUrl && <img className="row-photo" src={lure.photoUrl} alt="" loading="lazy" />}
+                    <span className="grow"><strong>{text}</strong></span>
+                    <span className="value">{n === 1 ? '1 pez' : `${n} peces`}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+
+          <h2>Dónde</h2>
+          <p><LocationLine exact={outing.exact} approx={outing.approx} /></p>
+        </>
       )}
 
-      {isOwner && (
+      {isOwner && !editing && (
         <div className="danger-zone">
-          {!confirming && <button className="btn ghost-danger block" onClick={() => setConfirming(true)}>Eliminar jornada</button>}
-          {confirming && othersWithCatches.length > 0 && (
-            <div className="card confirm">
-              <p>
-                {othersWithCatches.map(name).join(', ')} {othersWithCatches.length === 1 ? 'tiene' : 'tienen'} capturas en esta jornada.{' '}
-                {othersWithCatches.length === 1 ? 'Tiene' : 'Tienen'} que eliminarlas antes de que puedas borrarla.
-              </p>
-              <button className="btn secondary" onClick={() => setConfirming(false)}>Entendido</button>
-            </div>
-          )}
-          {confirming && othersWithCatches.length === 0 && (
-            <ConfirmBox
-              message={`Se borrará la jornada${ownCount ? ` y sus ${ownCount} ${ownCount === 1 ? 'captura' : 'capturas'}` : ''}. No se puede deshacer.`}
-              onCancel={() => setConfirming(false)}
-              onConfirm={async () => {
-                await deleteOuting(outing.id);
-                navigate('/cuaderno', { replace: true });
-              }}
-            />
-          )}
+          <button className="btn secondary block" onClick={() => setEditing(true)}>Editar jornada</button>
+          <DangerAction
+            label="Eliminar jornada"
+            message={`Se borrará la jornada${ownCount ? (ownCount === 1 ? ' y su captura' : ` y sus ${ownCount} capturas`) : ''}. No se puede deshacer.`}
+            blocked={
+              othersWithCatches.length
+                ? `${othersWithCatches.map(name).join(', ')} ${othersWithCatches.length === 1 ? 'tiene' : 'tienen'} capturas en esta jornada. ${othersWithCatches.length === 1 ? 'Tiene' : 'Tienen'} que eliminarlas antes de que puedas borrarla.`
+                : undefined
+            }
+            onConfirm={async () => {
+              await deleteOuting(outing.id);
+              navigate('/cuaderno', { replace: true });
+            }}
+          />
         </div>
       )}
     </div>

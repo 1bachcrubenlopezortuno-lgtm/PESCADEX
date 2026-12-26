@@ -2,10 +2,12 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
 import { SPECIES_BY_ID } from '../catalog/catalog';
-import { RARITY_LABEL } from '../catalog/types';
 import { addCatchPhoto, deleteCatch, getCatch, listProfiles } from '../data/api';
-import { ConfirmBox } from '../ui/ConfirmBox';
+import { BackLink, ErrorText, Loading, RarityTag, usePageTitle } from '../ui/basics';
+import { DangerAction } from '../ui/DangerAction';
+import { Icon } from '../ui/icons';
 import { preparePhoto } from '../data/photo';
+import { EditCatchForm } from './EditCatchForm';
 import type { Catch, Profile } from '../data/types';
 import { formatDateTime, formatLength, formatWeight } from '../ui/format';
 import { LocationLine } from '../ui/LocationLine';
@@ -16,9 +18,11 @@ export function CatchPage() {
   const [c, setC] = useState<Catch | null>(null);
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [confirming, setConfirming] = useState(false);
   const navigate = useNavigate();
+
+  usePageTitle(c ? (SPECIES_BY_ID[c.speciesId]?.commonName ?? 'Captura') : 'Captura');
 
   const load = useCallback(() => {
     getCatch(id).then(setC).catch(() => setError('No se encontró la captura.'));
@@ -42,51 +46,62 @@ export function CatchPage() {
     }
   }
 
-  if (!c) return error ? <p className="error">{error}</p> : <p className="muted">Cargando…</p>;
+  if (!c) return error ? <><BackLink to="/cuaderno" /><ErrorText>{error}</ErrorText></> : <Loading what="Cargando la captura…" />;
   const s = SPECIES_BY_ID[c.speciesId];
   const mine = c.userId === profile!.id;
   const author = profiles.find((p) => p.id === c.userId)?.displayName ?? '¿?';
 
+  const photos = c.photoUrls.filter(Boolean);
+
   return (
     <div>
-      <Link to={`/jornada/${c.outingId}`} className="muted">← Jornada</Link>
+      <BackLink to={`/jornada/${c.outingId}`} />
       <h1>{s?.commonName ?? c.speciesId}</h1>
-      {s && <span className="tag" style={{ background: `var(--r-${s.rarity})`, color: '#fff' }}>{RARITY_LABEL[s.rarity]}</span>}
-      <div className="photos">
-        {c.photoUrls.filter(Boolean).map((u) => <img key={u} src={u} alt={`Foto de ${s?.commonName ?? 'la captura'}`} />)}
-      </div>
-      {c.photoUrls.length === 0 && <p className="tag warn">Sin foto · no puntúa</p>}
-      {mine && (
-        <label className="btn secondary block file-btn">
-          {uploading ? 'Subiendo…' : 'Añadir foto'}
-          <input type="file" accept="image/*" multiple hidden disabled={uploading} aria-label="Añadir foto" onChange={(e) => void addPhoto(e.target.files)} />
-        </label>
+      {s && <p className="tags"><RarityTag rarity={s.rarity} /></p>}
+      {photos.length > 0 && (
+        <div className="photos">
+          {photos.map((u, i) => <img key={u} src={u} alt={`${s?.commonName ?? 'Captura'} de ${author}${photos.length > 1 ? `, foto ${i + 1} de ${photos.length}` : ''}`} />)}
+        </div>
       )}
-      {error && <p className="error">{error}</p>}
-      <div className="card">
-        <p><strong>Pescador:</strong> <Link to={`/perfil/${c.userId}`}>{author}</Link></p>
-        <p><strong>Fecha:</strong> {formatDateTime(c.caughtAt)}</p>
-        {c.weightG != null && <p><strong>Peso:</strong> {formatWeight(c.weightG)}</p>}
-        {c.lengthCm != null && <p><strong>Medida:</strong> {formatLength(c.lengthCm)}</p>}
-        {c.bait && <p><strong>Cebo / señuelo:</strong> {c.bait}</p>}
-        {c.gear && <p><strong>Equipo:</strong> <span>{c.gear}</span></p>}
-        {c.note && <p>{c.note}</p>}
-        <LocationLine exact={c.exact} approx={c.approx} />
-      </div>
+      {c.photoUrls.length === 0 && (
+        <p className="notice"><strong>Sin foto</strong>, así que no da XP ni desbloquea la especie.</p>
+      )}
+      {mine && (
+        <div className="photo-input">
+          <input id="add-photo" className="sr-only" type="file" accept="image/*" multiple disabled={uploading} aria-label="Añadir foto" onChange={(e) => void addPhoto(e.target.files)} />
+          <label htmlFor="add-photo" className={`photo-drop${photos.length ? ' small' : ''}`}>
+            <Icon name="camara" />
+            <span role="status">{uploading ? 'Subiendo foto…' : photos.length ? 'Añadir otra foto' : 'Añadir foto'}</span>
+          </label>
+        </div>
+      )}
+      {error && <ErrorText>{error}</ErrorText>}
+      {editing && <EditCatchForm value={c} onCancel={() => setEditing(false)} onSaved={() => { setEditing(false); load(); }} />}
+      {!editing && <dl className="facts">
+        <div><dt>Pescador</dt><dd><Link className="inline-link" to={`/perfil/${c.userId}`}>{author}</Link></dd></div>
+        <div><dt>Fecha</dt><dd>{formatDateTime(c.caughtAt)}</dd></div>
+        {c.weightG != null && <div><dt>Peso</dt><dd>{formatWeight(c.weightG)}</dd></div>}
+        {c.lengthCm != null && <div><dt>Medida</dt><dd>{formatLength(c.lengthCm)}</dd></div>}
+        {c.bait && <div><dt>Cebo</dt><dd>{c.lureId ? <Link className="inline-link" to="/salon">{c.bait}</Link> : c.bait}</dd></div>}
+        {c.gear && <div><dt>Equipo</dt><dd>{c.gear}</dd></div>}
+        {c.note && <div><dt>Nota</dt><dd>{c.note}</dd></div>}
+        <div><dt>Sitio</dt><dd><LocationLine exact={c.exact} approx={c.approx} /></dd></div>
+      </dl>}
+      <p className="row">
+        <Link className="btn secondary" to={`/jornada/${c.outingId}`}>Ver la jornada</Link>
+        {s && <Link className="btn secondary" to={`/especie/${s.id}`}>Ver la especie</Link>}
+      </p>
       {mine && (
         <div className="danger-zone">
-          {confirming ? (
-            <ConfirmBox
-              message="Se borrará esta captura y sus fotos. No se puede deshacer."
-              onCancel={() => setConfirming(false)}
-              onConfirm={async () => {
-                await deleteCatch(c.id);
-                navigate(`/jornada/${c.outingId}`, { replace: true });
-              }}
-            />
-          ) : (
-            <button className="btn ghost-danger block" onClick={() => setConfirming(true)}>Eliminar captura</button>
-          )}
+          {!editing && <button className="btn secondary block" onClick={() => setEditing(true)}>Editar captura</button>}
+          <DangerAction
+            label="Eliminar captura"
+            message="Se borrará esta captura y sus fotos. No se puede deshacer."
+            onConfirm={async () => {
+              await deleteCatch(c.id);
+              navigate(`/jornada/${c.outingId}`, { replace: true });
+            }}
+          />
         </div>
       )}
     </div>

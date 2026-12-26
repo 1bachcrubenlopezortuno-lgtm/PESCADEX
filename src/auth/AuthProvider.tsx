@@ -3,7 +3,7 @@ import { getMyProfile } from '../data/api';
 import { supabase } from '../data/supabase';
 import type { Profile } from '../data/types';
 
-export type AuthStatus = 'loading' | 'signed_out' | 'needs_join' | 'member';
+export type AuthStatus = 'loading' | 'signed_out' | 'needs_join' | 'member' | 'offline';
 
 interface AuthValue {
   status: AuthStatus;
@@ -35,7 +35,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setProfile(p);
       setStatus(p ? 'member' : 'needs_join');
     } catch {
-      setStatus('needs_join');
+      // Sin cobertura: ni es alguien nuevo ni hay que echar de la app a quien ya estaba dentro.
+      setStatus((s) => (s === 'member' ? s : 'offline'));
     }
   }, []);
 

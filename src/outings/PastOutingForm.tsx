@@ -1,26 +1,37 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { Species } from '../catalog/types';
 import { SpeciesPicker } from '../catches/SpeciesPicker';
 import { OUTING_MODE_LABEL, type LatLng, type NewOuting, type Outing, type OutingMode, type Profile } from '../data/types';
+import { BaitPicker, NO_BAIT, type Bait } from '../lures/BaitPicker';
+import { ConditionsFields } from './ConditionsFields';
+import { conditionLabels, type Conditions } from './conditions';
+import { PlaceField } from './PlaceField';
+import { ErrorText } from '../ui/basics';
 import { MapPicker } from '../ui/MapPicker';
+import { MeasureFields, measureInvalid, toNumber } from '../ui/MeasureFields';
+import { PhotoInput } from '../ui/PhotoInput';
 
 export interface PastCatch {
+  /** Fijo entre reintentos, para no duplicar si falla a medias. */
+  id: string;
   speciesId: string;
   weightG?: number;
   lengthCm?: number;
   bait?: string;
+  lureId?: string | null;
   gear?: string;
   photo?: File;
 }
 
 interface Row {
+  id: string;
   key: number;
   species: Species | null;
   weight: string;
   length: string;
-  bait: string;
+  bait: Bait;
   gear: string;
-  photo: File | null;
+  files: File[];
 }
 
 function localDateTime(day: string, time: string): Date {
@@ -28,11 +39,6 @@ function localDateTime(day: string, time: string): Date {
   const [hh, mm] = time.split(':').map(Number);
   return new Date(y, m - 1, d, hh, mm);
 }
-
-const toNumber = (v: string) => {
-  const n = Number(v.replace(',', '.'));
-  return v.trim() && Number.isFinite(n) && n > 0 ? n : undefined;
-};
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const dayOf = (iso: string) => {
@@ -46,7 +52,7 @@ const timeOf = (iso: string | null) => {
 };
 
 let nextKey = 0;
-const emptyRow = (): Row => ({ key: nextKey++, species: null, weight: '', length: '', bait: '', gear: '', photo: null });
+const emptyRow = (): Row => ({ id: crypto.randomUUID(), key: nextKey++, species: null, weight: '', length: '', bait: NO_BAIT, gear: '', files: [] });
 
 /**
  * Apuntar una jornada que ya pasó (día, horas, sitio, participantes y lo que se pescó),
@@ -61,10 +67,22 @@ export function PastOutingForm({ friends, onSave, onCancel, initial }: { friends
   const [companions, setCompanions] = useState<string[]>(initial?.companionIds ?? []);
   const [location, setLocation] = useState<LatLng | null>(initial?.exact ?? null);
   const [placeName, setPlaceName] = useState(initial?.placeName ?? '');
+  const [conditions, setConditions] = useState<Conditions>(initial?.conditions ?? {});
   const [note, setNote] = useState(initial?.note ?? '');
   const [rows, setRows] = useState<Row[]>([]);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ msg: string; field?: 'day' | 'from' | 'to' } | null>(null);
+  const [newId] = useState(() => crypto.randomUUID());
+  const form = useRef<HTMLFormElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => heading.current?.focus(), []);
+
+  /** Muestra el error junto al campo y lleva el foco hasta él. */
+  function fail(msg: string, field?: 'day' | 'from' | 'to') {
+    setError({ msg, field });
+    if (field) form.current?.querySelector<HTMLInputElement>(`[name="${field}"]`)?.focus();
+  }
+  const invalid = (field: 'day' | 'from' | 'to') => (error?.field === field ? { 'aria-invalid': true, 'aria-describedby': 'when-error' } : {});
 
   const update = (key: number, patch: Partial<Row>) => setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
 
@@ -72,18 +90,21 @@ export function PastOutingForm({ friends, onSave, onCancel, initial }: { friends
     e.preventDefault();
     // Al editar una jornada en curso se puede dejar "Hasta" vacío.
     const openEnded = editing && !initial!.endedAt && !to;
-    if (!day || !from || (!to && !openEnded)) return setError('Indica el día y las horas.');
+    if (!day) return fail('Indica el día de la jornada.', 'day');
+    if (!from) return fail('Indica a qué hora empezasteis.', 'from');
+    if (!to && !openEnded) return fail('Indica a qué hora terminasteis.', 'to');
     const start = localDateTime(day, from);
     const end = openEnded ? null : localDateTime(day, to);
-    if (end && end <= start) return setError('La hora de fin tiene que ser posterior a la de inicio.');
-    if (start > new Date()) return setError('Esa fecha todavía no ha llegado.');
-    if (rows.some((r) => !r.species)) return setError('Elige la especie de cada pez o quita la fila.');
+    if (end && end <= start) return fail('La hora de fin tiene que ser posterior a la de inicio.', 'to');
+    if (start > new Date()) return fail('Esa fecha todavía no ha llegado.', 'day');
+    if (rows.some((r) => !r.species)) return fail('Elige la especie de cada pez o quita la fila.');
+    if (rows.some((r) => measureInvalid(r.weight) || measureInvalid(r.length))) return fail('Revisa el peso y la medida de los peces: tienen que ser números.');
     setBusy(true);
     setError(null);
     try {
       await onSave(
         {
-          id: initial?.id ?? crypto.randomUUID(),
+          id: initial?.id ?? newId,
           startedAt: start.toISOString(),
           endedAt: end?.toISOString(),
           mode,
@@ -92,42 +113,46 @@ export function PastOutingForm({ friends, onSave, onCancel, initial }: { friends
           shareExact: initial?.shareExact ?? false,
           note: note.trim() || undefined,
           placeName: placeName.trim() || undefined,
+          conditions,
         },
         rows.map((r) => {
           const kg = toNumber(r.weight);
           return {
+            id: r.id,
             speciesId: r.species!.id,
             weightG: kg ? Math.round(kg * 1000) : undefined,
             lengthCm: toNumber(r.length),
-            bait: r.bait.trim() || undefined,
+            bait: r.bait.text.trim() || undefined,
+            lureId: r.bait.lureId,
             gear: r.gear.trim() || undefined,
-            photo: r.photo ?? undefined,
+            photo: r.files[0],
           };
         }),
       );
     } catch {
-      setError('No se pudo guardar la jornada. Revisa la conexión.');
+      fail('No se pudo guardar la jornada. Revisa la conexión y vuelve a pulsar Guardar.');
       setBusy(false);
     }
   }
 
   return (
-    <form className="card" onSubmit={submit} noValidate>
-      <h2>{editing ? 'Editar jornada' : 'Jornada pasada'}</h2>
+    <form ref={form} className="card" onSubmit={submit} noValidate>
+      <h2 ref={heading} tabIndex={-1}>{editing ? 'Editar jornada' : 'Jornada pasada'}</h2>
       <label className="field">
         Día
-        <input type="date" value={day} onChange={(e) => setDay(e.target.value)} />
+        <input type="date" name="day" {...invalid('day')} value={day} onChange={(e) => setDay(e.target.value)} />
       </label>
       <div className="row two">
         <label className="field">
           Desde
-          <input type="time" value={from} onChange={(e) => setFrom(e.target.value)} />
+          <input type="time" name="from" {...invalid('from')} value={from} onChange={(e) => setFrom(e.target.value)} />
         </label>
         <label className="field">
           Hasta
-          <input type="time" value={to} onChange={(e) => setTo(e.target.value)} />
+          <input type="time" name="to" {...invalid('to')} value={to} onChange={(e) => setTo(e.target.value)} />
         </label>
       </div>
+      {error?.field && <ErrorText id="when-error">{error.msg}</ErrorText>}
       <label className="field">
         Modalidad
         <select value={mode} onChange={(e) => setMode(e.target.value as OutingMode)}>
@@ -135,12 +160,16 @@ export function PastOutingForm({ friends, onSave, onCancel, initial }: { friends
         </select>
       </label>
 
-      <span className="field">Sitio</span>
-      <MapPicker value={location} onChange={setLocation} />
-      <label className="field">
-        Nombre del sitio
-        <input value={placeName} maxLength={80} onChange={(e) => setPlaceName(e.target.value)} placeholder="Playa de la Fontanilla, embalse de Arcos…" />
-      </label>
+      <PlaceField value={placeName} onChange={setPlaceName} />
+      <details className="more" open={editing && Boolean(location)}>
+        <summary>{location ? 'Marcado en el mapa' : 'Marcar en el mapa'}</summary>
+        <div className="more-body"><MapPicker value={location} onChange={setLocation} /></div>
+      </details>
+
+      <details className="more" open={editing}>
+        <summary>{conditionLabels(conditions).join(', ') || 'Cómo estaba el día'}</summary>
+        <div className="more-body"><ConditionsFields value={conditions} onChange={setConditions} /></div>
+      </details>
 
       {friends.length > 0 && (
         <fieldset className="field">
@@ -159,37 +188,25 @@ export function PastOutingForm({ friends, onSave, onCancel, initial }: { friends
       )}
 
       {!editing && <>
-      <span className="field">Lo que pescaste</span>
+      <h3>Lo que pescaste</h3>
+      {rows.length === 0 && <p className="hint">Añade los peces, o guarda sin ellos si volvisteis en blanco.</p>}
       {rows.map((r, i) => (
         <div key={r.key} className="past-catch" data-testid={`past-catch-${i}`}>
           <div className="past-catch-head">
             <strong>Pez {i + 1}</strong>
-            <button type="button" className="link-btn" onClick={() => setRows((rs) => rs.filter((x) => x.key !== r.key))}>Quitar</button>
+            <button type="button" className="link-btn" aria-label={`Quitar pez ${i + 1}`} onClick={() => setRows((rs) => rs.filter((x) => x.key !== r.key))}>Quitar</button>
           </div>
           <SpeciesPicker value={r.species} onChange={(s) => update(r.key, { species: s })} />
-          <div className="row two">
+          <MeasureFields weight={r.weight} length={r.length} onWeight={(v) => update(r.key, { weight: v })} onLength={(v) => update(r.key, { length: v })} />
+          <BaitPicker value={r.bait} onChange={(bait) => update(r.key, { bait })} />
+          <details className="more">
+            <summary>{r.gear || 'Equipo'}</summary>
             <label className="field">
-              Peso (kg)
-              <input inputMode="decimal" value={r.weight} onChange={(e) => update(r.key, { weight: e.target.value })} placeholder="1,2" />
+              Equipo
+              <input value={r.gear} maxLength={120} onChange={(e) => update(r.key, { gear: e.target.value })} placeholder="Caña, carrete, línea…" />
             </label>
-            <label className="field">
-              Medida (cm)
-              <input inputMode="decimal" value={r.length} onChange={(e) => update(r.key, { length: e.target.value })} placeholder="35" />
-            </label>
-          </div>
-          <label className="field">
-            Cebo / señuelo
-            <input value={r.bait} onChange={(e) => update(r.key, { bait: e.target.value })} />
-          </label>
-          <label className="field">
-            Equipo
-            <input value={r.gear} maxLength={120} onChange={(e) => update(r.key, { gear: e.target.value })} placeholder="Caña, carrete, línea…" />
-          </label>
-          <label className="field">
-            Foto
-            <input type="file" accept="image/*" onChange={(e) => update(r.key, { photo: e.target.files?.[0] ?? null })} />
-          </label>
-          {!r.photo && <p className="muted small">Sin foto se guarda, pero no da XP ni desbloquea la especie.</p>}
+          </details>
+          <PhotoInput label="Foto" files={r.files} onChange={(files) => update(r.key, { files })} />
         </div>
       ))}
       <button type="button" className="btn secondary block" onClick={() => setRows((rs) => [...rs, emptyRow()])}>Añadir pez</button>
@@ -199,7 +216,7 @@ export function PastOutingForm({ friends, onSave, onCancel, initial }: { friends
         Nota
         <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Condiciones, anécdotas…" />
       </label>
-      {error && <p className="error">{error}</p>}
+      {error && !error.field && <ErrorText>{error.msg}</ErrorText>}
       <div className="row">
         <button className="btn" disabled={busy}>{busy ? 'Guardando…' : editing ? 'Guardar cambios' : 'Guardar jornada'}</button>
         <button type="button" className="btn secondary" onClick={onCancel}>Cancelar</button>

@@ -1,8 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="96" fill="#0b4f6c"/>
-  <circle cx="256" cy="256" r="190" fill="#f4f1ea"/>
-  <path d="M66 256h380" stroke="#0b4f6c" stroke-width="22"/>
-  <path d="M66 256a190 190 0 0 1 380 0z" fill="#b23a48"/>
-  <circle cx="256" cy="256" r="58" fill="#f4f1ea" stroke="#0b4f6c" stroke-width="22"/>
-  <path d="M206 256c20-26 60-26 84 0-24 26-64 26-84 0z M290 256l26-20v40z" fill="#0b4f6c"/>
+  <rect width="512" height="512" rx="112" fill="#1d7be0"/>
+  <path d="M0 316q43-34 85 0t86 0 85 0 86 0 85 0 85 0v84q0 112-112 112H112Q0 512 0 400z" fill="#071b3f"/>
+  <g transform="rotate(14 256 270)">
+    <rect x="245" y="66" width="22" height="110" rx="11" fill="#dff55e"/>
+    <circle cx="256" cy="270" r="112" fill="#f5f9ff"/>
+    <path d="M144 270a112 112 0 01224 0z" fill="#ff7f50"/>
+    <rect x="245" y="374" width="22" height="52" rx="11" fill="#f5f9ff"/>
+  </g>
+  <path d="M0 356q43-34 85 0t86 0 85 0 86 0 85 0 85 0v44q0 112-112 112H112Q0 512 0 400z" fill="#071b3f" opacity=".82"/>
 </svg>

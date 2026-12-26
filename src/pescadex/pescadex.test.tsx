@@ -12,6 +12,8 @@ vi.mock('../data/supabase', async () => {
 vi.mock('../data/api', async () => (await import('../test/mockBackend')).apiMock());
 
 const total = SPECIES.filter((s) => s.legal !== 'protegida').length;
+/** El recuento va partido en dos elementos (número grande + texto). */
+const progress = (n: number) => (_: string, el: Element | null) => el?.className === 'progress-count' && el.textContent === `${n} de ${total} especies`;
 const card = (id: string) => screen.getByTestId(`species-${id}`);
 
 beforeEach(() => {
@@ -22,30 +24,31 @@ beforeEach(() => {
 
 test('sin capturas: nombre visible con interrogación, protegidas con candado y 0%', async () => {
   renderApp('/');
-  expect(await screen.findByText(`0/${total} (0%)`)).toBeInTheDocument();
+  expect(await screen.findByText(progress(0))).toBeInTheDocument();
   expect(within(card('dorada')).getByText('Dorada')).toBeInTheDocument();
   expect(within(card('dorada')).getByTestId('art-unknown')).toBeInTheDocument();
   expect(within(card('anguila')).getByText('Anguila')).toBeInTheDocument();
-  expect(within(card('anguila')).getByText('🔒')).toBeInTheDocument();
+  expect(within(card('anguila')).getByText('Protegida')).toBeInTheDocument();
 });
 
 test('una dorada con foto la desbloquea', async () => {
   backend.catches = [makeCatch({ speciesId: 'dorada' })];
   renderApp('/');
-  expect(await screen.findByText(new RegExp(`^1/${total}`))).toBeInTheDocument();
+  expect(await screen.findByText(progress(1))).toBeInTheDocument();
   expect(within(card('dorada')).getByTestId('art-revealed')).toBeInTheDocument();
 });
 
 test('una dorada sin foto no la desbloquea', async () => {
   backend.catches = [makeCatch({ speciesId: 'dorada', photoUrls: [] })];
   renderApp('/');
-  expect(await screen.findByText(`0/${total} (0%)`)).toBeInTheDocument();
+  expect(await screen.findByText(progress(0))).toBeInTheDocument();
   expect(within(card('dorada')).getByTestId('art-unknown')).toBeInTheDocument();
 });
 
 test('filtro de agua dulce', async () => {
   renderApp('/');
-  await screen.findByText(`0/${total} (0%)`);
+  await screen.findByText(progress(0));
+  await userEvent.click(screen.getByRole('button', { name: /Filtros/ }));
   await userEvent.click(screen.getByRole('button', { name: 'Agua dulce' }));
   expect(screen.queryByTestId('species-dorada')).toBeNull();
   expect(screen.getByTestId('species-barbo-gitano')).toBeInTheDocument();
@@ -55,7 +58,7 @@ test('ficha de especie regulada muestra aviso y normativa', async () => {
   backend.catches = [makeCatch({ speciesId: 'mero' })];
   renderApp('/especie/mero');
   expect(await screen.findByRole('heading', { name: /Mero/ })).toBeInTheDocument();
-  expect(screen.getByText(/⚠️/)).toBeInTheDocument();
+  expect(screen.getByText('Especie regulada')).toBeInTheDocument();
   expect(screen.getByText(/Muy regulado/)).toBeInTheDocument();
 });
 

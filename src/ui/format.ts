@@ -28,3 +28,18 @@ export function formatLength(cm: number): string {
 export function formatDateTime(iso: string): string {
   return new Date(iso).toLocaleString('es-ES', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
+
+/** "sábado, 22 de noviembre de 2026" con la inicial en mayúscula. */
+export function formatDay(iso: string): string {
+  const s = new Date(iso).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+export function formatTime(iso: string): string {
+  return new Date(iso).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+}
+
+/** "dom, 22 nov 2026", para listas. */
+export function formatDayShort(iso: string): string {
+  return new Date(iso).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+}
