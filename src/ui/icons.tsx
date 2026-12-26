@@ -18,7 +18,7 @@ const PATHS = {
   subir: <path d="M12 20V6M6 11l6-6 6 6" />,
   grupo: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.7-4 3.3-6 6.5-6s5.800 2 6.500 6" /><path d="M16 4.800a3.500 3.500 0 010 6.400M18 14.500c2 .8 3.200 2.700 3.600 5.500" /></>,
   mapa: <><path d="M9 4L3 6.500V20l6-2.500 6 2.500 6-2.500V4l-6 2.500z" /><path d="M9 4v13.500M15 6.500V20" /></>,
-  estrella: <path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900L12 16.900l-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z" />,
+  cana: <><path d="M4 21L17 4M7.5 16.500l2.500 2" /><path d="M17 4c3 3 3.500 7 3 11" /><circle cx="20" cy="17" r="1.500" /></>,
   comentario: <path d="M4 5h16v11h-9l-5 4v-4H4z" />,
   ok: <path d="M5 12l5 5 9-10" />,
 } satisfies Record<string, ReactNode>;

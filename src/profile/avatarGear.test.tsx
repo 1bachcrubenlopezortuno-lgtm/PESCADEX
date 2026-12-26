@@ -54,7 +54,7 @@ describe('equipo', () => {
     backend.catches = [makeCatch({ gear: 'Caña surf 4,20 + carrete 6000' })];
     renderApp('/registrar');
     const gear = await screen.findByLabelText('Equipo');
-    await waitFor(() => expect([...document.querySelectorAll('datalist option')].map((o) => o.getAttribute('value'))).toContain('Caña surf 4,20 + carrete 6000'));
+    expect(await screen.findByRole('button', { name: 'Caña surf 4,20 + carrete 6000' })).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText('Buscar especie'), 'dora');
     await userEvent.click(screen.getByRole('button', { name: /Dorada/ }));
     await userEvent.type(gear, 'Spinning 2,70 + 3000');

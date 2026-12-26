@@ -9,6 +9,7 @@ import { conditionLabels } from './conditions';
 import { OutingScene } from './OutingScene';
 import { PastOutingForm } from './PastOutingForm';
 import { OUTING_MODE_LABEL, type Catch, type Lure, type Outing, type Profile } from '../data/types';
+import { gearLines, recentGear } from '../gear/rods';
 import { BackLink, ErrorText, Loading, usePageTitle } from '../ui/basics';
 import { DangerAction } from '../ui/DangerAction';
 import { Icon } from '../ui/icons';
@@ -93,6 +94,7 @@ export function OutingPage() {
       {editing && (
         <PastOutingForm
           initial={outing}
+          recentGear={recentGear(catches.filter((c) => c.userId === me))}
           friends={profiles.filter((p) => p.id !== outing.ownerId)}
           onCancel={() => setEditing(false)}
           onSave={async (o) => {
@@ -103,6 +105,7 @@ export function OutingPage() {
               note: o.note,
               placeName: o.placeName,
               conditions: o.conditions ?? {},
+              gear: o.gear,
               companionIds: o.companionIds,
               location: o.location,
             });
@@ -149,6 +152,18 @@ export function OutingPage() {
                     <span className="value">{n === 1 ? '1 pez' : `${n} peces`}</span>
                   </li>
                 ))}
+              </ul>
+            </>
+          )}
+
+          {outing.gear && (
+            <>
+              <h2 id="gear">{isOwner ? 'Tu equipo' : `Equipo de ${name(outing.ownerId)}`}</h2>
+              <ul className="rows" aria-labelledby="gear">
+                {gearLines(outing.gear).map((l) => {
+                  const [title, ...rest] = l.split(': ');
+                  return <li key={l} className="row-link"><Icon name="cana" /><span className="grow"><strong>{title}</strong>{rest.length > 0 && <small>{rest.join(': ')}</small>}</span></li>;
+                })}
               </ul>
             </>
           )}

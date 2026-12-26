@@ -84,8 +84,8 @@ export function CatchPage() {
         <div><dt>Fecha</dt><dd>{formatDateTime(c.caughtAt)}</dd></div>
         {c.weightG != null && <div><dt>Peso</dt><dd>{formatWeight(c.weightG)}</dd></div>}
         {c.lengthCm != null && <div><dt>Medida</dt><dd>{formatLength(c.lengthCm)}</dd></div>}
-        {c.bait && <div><dt>Cebo</dt><dd>{c.lureId ? <Link className="inline-link" to="/salon">{c.bait}</Link> : c.bait}</dd></div>}
-        {c.gear && <div><dt>Equipo</dt><dd>{c.gear}</dd></div>}
+        {c.bait && <div><dt>Cebo</dt><dd>{c.bait}</dd></div>}
+        {c.gear && <div><dt>Equipo</dt><dd className="lines">{c.gear}</dd></div>}
         {c.note && <div><dt>Nota</dt><dd>{c.note}</dd></div>}
         <div><dt>Sitio</dt><dd><LocationLine exact={c.exact} approx={c.approx} /></dd></div>
       </dl>}

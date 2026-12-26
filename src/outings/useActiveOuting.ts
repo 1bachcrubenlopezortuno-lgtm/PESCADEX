@@ -18,6 +18,7 @@ export interface StartInput {
   note?: string;
   placeName?: string;
   conditions?: Conditions;
+  gear?: string;
 }
 
 export function useActiveOuting() {
@@ -57,9 +58,10 @@ export function useActiveOuting() {
         approx: null,
         exact: location,
         shareExact: input.shareExact,
+        gear: input.gear?.trim() || null,
         createdAt: new Date().toISOString(),
       };
-      await createOuting({ id: outing.id, startedAt: outing.startedAt, mode: input.mode, companionIds: input.companionIds, location, shareExact: input.shareExact, note: input.note, placeName: input.placeName, conditions: input.conditions });
+      await createOuting({ id: outing.id, startedAt: outing.startedAt, mode: input.mode, companionIds: input.companionIds, location, shareExact: input.shareExact, note: input.note, placeName: input.placeName, conditions: input.conditions, gear: input.gear });
       setActive(outing);
       return outing;
     },

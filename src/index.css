@@ -300,23 +300,6 @@ fieldset.field { margin: 0; padding: 8px 14px; border: 1px solid var(--line); bo
 .catch-card img, .no-photo { width: 100%; aspect-ratio: 1; border-radius: var(--r-l); object-fit: cover; margin-bottom: 8px; }
 .no-photo { display: grid; place-content: center; justify-items: center; gap: 4px; background: var(--surface); color: var(--muted); font-size: 0.9375rem; }
 
-/* ---------- Salón de la fama ---------- */
-.hall-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px; border-radius: var(--r-l); background: var(--lime); color: var(--bg); text-decoration: none; }
-.hall-link strong { font: 700 1.2rem/1.2 var(--display); }
-.hall-link small { color: inherit; }
-.hall { display: grid; gap: 14px; }
-.lure { display: grid; grid-template-columns: 8.5rem 1fr; overflow: hidden; border-radius: var(--r-l); background: var(--surface); }
-.lure.first { grid-template-columns: 1fr; background: var(--surface-2); }
-.lure-photo { position: relative; min-height: 8.5rem; background: var(--surface-2); }
-.lure-photo img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
-.lure.first .lure-photo { height: 240px; }
-.lure-photo .rank-pos { position: absolute; top: 10px; left: 10px; background: var(--bg); color: var(--text); }
-.lure-photo .rank-pos.p1 { background: #ffd84d; color: var(--bg); }
-.lure-photo .rank-pos.p2 { background: #cdd8df; color: var(--bg); }
-.lure-photo .rank-pos.p3 { background: #e2a06a; color: var(--bg); }
-.lure-text { display: grid; gap: 4px; align-content: center; min-width: 0; padding: 14px 16px; overflow-wrap: anywhere; }
-.lure-text .link-btn { justify-self: start; margin-left: -8px; }
-
 /* ---------- Acceso ---------- */
 .auth-page { max-width: 440px; padding-top: calc(48px + env(safe-area-inset-top, 0px)); }
 .auth-logo { width: 88px; height: 88px; border-radius: var(--r-l); }
@@ -327,7 +310,6 @@ fieldset.field { margin: 0; padding: 8px 14px; border: 1px solid var(--line); bo
   .species-hero, .row.two, .facts > div { display: grid; grid-template-columns: 1fr; }
   .rank-row, .row-link { flex-wrap: wrap; }
   .tab { font-size: 0.6rem; }
-  .lure { grid-template-columns: 1fr; }
 }
 @media (prefers-contrast: more) {
   :root { --muted: #d5e5ee; --line: #6d95b0; --control: #c5d9e5; }
@@ -377,3 +359,18 @@ a.chip { text-decoration: none; }
 .leaflet-popup-content button { min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--r-s); background: var(--accent); color: var(--on-accent); font-weight: 700; }
 .leaflet-container a.leaflet-popup-close-button { width: 40px; height: 40px; line-height: 40px; }
 .rows > li > .link-btn { margin: 0 0 8px 6px; }
+
+/* ---------- Equipo ---------- */
+.rod-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); gap: 14px; }
+.chip.clip { max-width: 100%; min-width: 0; }
+.chip.clip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lines { white-space: pre-line; }
+.gear-list > li { padding: 14px 16px; }
+.gear-list .row { margin-top: 6px; }
+.gear-list .link-btn { margin-left: -8px; }
+.rod-facts div { display: flex; flex-wrap: wrap; gap: 2px 8px; }
+.rod-facts dt { color: var(--muted); }
+.rod-facts dd { margin: 0; overflow-wrap: anywhere; }
+.lure-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.lure-row small { display: block; color: var(--muted); }
+.link-btn.plain { color: var(--lime); }

@@ -2,7 +2,7 @@ import type { Habitat, Rarity, Species } from '../catalog/types';
 import type { GameCatch } from '../game/xp';
 import { parseConditions, type Conditions } from '../outings/conditions';
 import { supabase } from './supabase';
-import type { Catch, Comment, LatLng, Reaction, ReactionKind, Spot, Lure, LureKind, NewCatch, NewOuting, Outing, Profile } from './types';
+import type { Catch, Comment, LatLng, Reaction, Rod, ReactionKind, Spot, Lure, LureKind, NewCatch, NewOuting, Outing, Profile } from './types';
 
 const PHOTO_BUCKET = 'catch-photos';
 
@@ -73,7 +73,7 @@ export async function updateMyAvatar(path: string | null): Promise<void> {
 // ---------- Jornadas ----------
 export async function createOuting(o: NewOuting): Promise<void> {
   const { error } = await supabase.from('outings').upsert(
-    { id: o.id, started_at: o.startedAt, ended_at: o.endedAt ?? null, mode: o.mode, note: o.note ?? null, place_name: o.placeName?.trim() || null, conditions: o.conditions ?? {}, share_exact: o.shareExact },
+    { id: o.id, started_at: o.startedAt, ended_at: o.endedAt ?? null, mode: o.mode, note: o.note ?? null, place_name: o.placeName?.trim() || null, conditions: o.conditions ?? {}, gear: o.gear?.trim() || null, share_exact: o.shareExact },
     { onConflict: 'id', ignoreDuplicates: true },
   );
   fail(error);
@@ -120,6 +120,7 @@ export interface OutingPatch {
   note?: string;
   placeName?: string;
   conditions: Conditions;
+  gear?: string;
   companionIds: string[];
   location: LatLng | null;
 }
@@ -127,7 +128,7 @@ export interface OutingPatch {
 export async function updateOuting(id: string, p: OutingPatch): Promise<void> {
   const { error } = await supabase
     .from('outings')
-    .update({ started_at: p.startedAt, ended_at: p.endedAt ?? null, mode: p.mode, note: p.note?.trim() || null, place_name: p.placeName?.trim() || null, conditions: p.conditions })
+    .update({ started_at: p.startedAt, ended_at: p.endedAt ?? null, mode: p.mode, note: p.note?.trim() || null, place_name: p.placeName?.trim() || null, conditions: p.conditions, gear: p.gear?.trim() || null })
     .eq('id', id);
   fail(error);
   const { data } = await supabase.from('outing_companions').select('user_id').eq('outing_id', id);
@@ -161,6 +162,7 @@ function toOuting(r: Row): Outing {
     approx: latLng(r.approx_lat, r.approx_lng),
     exact: exact ? latLng(exact.lat, exact.lng) : null,
     shareExact: r.share_exact,
+    gear: r.gear ?? null,
     createdAt: r.created_at ?? r.started_at,
   };
 }
@@ -340,7 +342,7 @@ export async function createCustomSpecies(n: NewSpecies): Promise<Species> {
   return toSpecies(data);
 }
 
-// ---------- Señuelos (salón de la fama) ----------
+// ---------- Señuelos ----------
 export async function listLures(): Promise<Lure[]> {
   const { data, error } = await supabase.from('lures').select('*').order('created_at');
   fail(error);
@@ -409,4 +411,20 @@ export async function createSpot(s: { id: string; name: string; water: Spot['wat
 
 export async function deleteSpot(id: string): Promise<void> {
   fail((await supabase.from('spots').delete().eq('id', id)).error);
+}
+
+// ---------- Cañas personales ----------
+export async function listRods(): Promise<Rod[]> {
+  const { data, error } = await supabase.from('rods').select('*').order('created_at');
+  fail(error);
+  return (data ?? []).map((r: Row) => ({ id: r.id, name: r.name, rod: r.rod ?? '', reel: r.reel ?? '', action: r.action ?? '', line: r.line ?? '', leader: r.leader ?? '', extras: r.extras ?? '' }));
+}
+
+/** Crea o cambia: con el mismo id nunca se duplica. */
+export async function saveRod(r: Rod): Promise<void> {
+  fail((await supabase.from('rods').upsert({ id: r.id, name: r.name, rod: r.rod || null, reel: r.reel || null, action: r.action || null, line: r.line || null, leader: r.leader || null, extras: r.extras || null })).error);
+}
+
+export async function deleteRod(id: string): Promise<void> {
+  fail((await supabase.from('rods').delete().eq('id', id)).error);
 }

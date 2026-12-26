@@ -4,6 +4,7 @@ import type { Species } from '../catalog/types';
 import { updateCatch } from '../data/api';
 import type { Catch } from '../data/types';
 import { BaitPicker } from '../lures/BaitPicker';
+import { GearPicker } from '../gear/GearPicker';
 import { ErrorText } from '../ui/basics';
 import { MeasureFields, measureInvalid, toNumber } from '../ui/MeasureFields';
 import { SpeciesPicker } from './SpeciesPicker';
@@ -43,10 +44,7 @@ export function EditCatchForm({ value: c, onSaved, onCancel }: { value: Catch; o
       <SpeciesPicker value={species} onChange={setSpecies} />
       <MeasureFields weight={weight} length={length} onWeight={setWeight} onLength={setLength} />
       <BaitPicker value={bait} onChange={setBait} />
-      <label className="field">
-        Equipo
-        <input value={gear} maxLength={120} onChange={(e) => setGear(e.target.value)} />
-      </label>
+      <GearPicker single value={gear} onChange={setGear} />
       <label className="field">
         Nota
         <textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} />

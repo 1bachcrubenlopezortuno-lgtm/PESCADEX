@@ -14,7 +14,6 @@ import { PescadexPage } from './pescadex/PescadexPage';
 import { SpeciesPage } from './pescadex/SpeciesPage';
 import { ProfilePage } from './profile/ProfilePage';
 import { GroupPage } from './group/GroupPage';
-import { HallPage } from './lures/HallPage';
 import { RankingPage } from './ranking/RankingPage';
 import { ErrorText, Loading } from './ui/basics';
 import { TabBar } from './ui/TabBar';
@@ -91,7 +90,6 @@ export function AppRoutes() {
         <Route path="/captura/:id" element={<CatchPage />} />
         <Route path="/grupo" element={<GroupPage />} />
         <Route path="/mapa" element={<MapPage />} />
-        <Route path="/salon" element={<HallPage />} />
         <Route path="/ranking" element={<RankingPage />} />
         <Route path="/perfil" element={<ProfilePage />} />
         <Route path="/perfil/:userId" element={<ProfilePage />} />

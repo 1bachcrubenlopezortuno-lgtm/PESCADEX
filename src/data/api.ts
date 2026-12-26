@@ -55,6 +55,7 @@ async function save(op: Op): Promise<Saved> {
 // ---------- Lecturas ----------
 export const listProfiles = () => cached('profiles', remote.listProfiles);
 export const listLures = () => cached('lures', remote.listLures);
+export const listRods = () => cached('rods', remote.listRods);
 export const listCustomSpecies = () => cached('species', remote.listCustomSpecies);
 export const listReactions = () => cached('reactions', remote.listReactions);
 export const listComments = () => cached('comments', remote.listComments);
@@ -67,7 +68,7 @@ function photoUrl(i: Item & { kind: 'photo' }): string {
 }
 
 function localOuting(o: NewOuting, i: Item): Outing {
-  return { id: o.id, ownerId: i.userId, startedAt: o.startedAt, endedAt: o.endedAt ?? null, mode: o.mode, note: o.note ?? null, placeName: o.placeName ?? null, conditions: o.conditions ?? {}, companionIds: o.companionIds, approx: null, exact: o.location, shareExact: o.shareExact, createdAt: i.at, pending: true };
+  return { id: o.id, ownerId: i.userId, startedAt: o.startedAt, endedAt: o.endedAt ?? null, mode: o.mode, note: o.note ?? null, placeName: o.placeName ?? null, conditions: o.conditions ?? {}, companionIds: o.companionIds, approx: null, exact: o.location, shareExact: o.shareExact, gear: o.gear || null, createdAt: i.at, pending: true };
 }
 function localCatch(c: NewCatch, i: Item): Catch {
   return { id: c.id, outingId: c.outingId, userId: i.userId, speciesId: c.speciesId, caughtAt: c.caughtAt, weightG: c.weightG ?? null, lengthCm: c.lengthCm ?? null, bait: c.bait || null, gear: c.gear || null, lureId: c.lureId ?? null, note: c.note || null, shareExact: c.shareExact, approx: null, exact: c.location, photoUrls: [], photoPaths: [], createdAt: i.at, pending: true };

@@ -5,6 +5,7 @@ import { addCatchPhoto, createCatch, createOuting, listCatches, listOutings, lis
 import { preparePhoto } from '../data/photo';
 import { photoErrorText } from '../data/photoError';
 import { OUTING_MODE_LABEL, type Catch, type Outing, type Profile } from '../data/types';
+import { recentGear } from '../gear/rods';
 import { ErrorText, Loading, Segmented, usePageTitle } from '../ui/basics';
 import { formatDayShort, formatTime } from '../ui/format';
 import { Icon } from '../ui/icons';
@@ -40,6 +41,7 @@ export function NotebookPage() {
   }, [active]);
 
   const names = useMemo(() => new Map(profiles.map((p) => [p.id, p.displayName])), [profiles]);
+  const gears = useMemo(() => recentGear([...outings.filter((o) => o.ownerId === me), ...catches.filter((c) => c.userId === me)]), [outings, catches, me]);
   const shown = tab === 'mias' ? outings.filter((o) => o.ownerId === me || o.companionIds.includes(me)) : outings;
 
   return (
@@ -72,6 +74,7 @@ export function NotebookPage() {
       ) : form === 'start' ? (
         <StartOutingForm
           friends={profiles.filter((p) => p.id !== me)}
+          recentGear={gears}
           onCancel={() => setForm('none')}
           onStart={async (i, at) => {
             await start(i, at);
@@ -82,6 +85,7 @@ export function NotebookPage() {
       {form === 'past' && (
         <PastOutingForm
           friends={profiles.filter((p) => p.id !== me)}
+          recentGear={gears}
           onCancel={() => setForm('none')}
           onSave={async (o, fish) => {
             await createOuting(o);

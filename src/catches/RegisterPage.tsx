@@ -16,6 +16,8 @@ import { MeasureFields, measureInvalid, toNumber } from '../ui/MeasureFields';
 import { PhotoInput } from '../ui/PhotoInput';
 import { BaitPicker, NO_BAIT, type Bait } from '../lures/BaitPicker';
 import { SpeciesPicker } from './SpeciesPicker';
+import { GearPicker } from '../gear/GearPicker';
+import { inheritedGear, recentGear } from '../gear/rods';
 import { useGeolocation } from './useGeolocation';
 
 interface Result {
@@ -64,7 +66,10 @@ export function RegisterPage() {
   const [weight, setWeight] = useState('');
   const [length, setLength] = useState('');
   const [bait, setBait] = useState<Bait>(NO_BAIT);
-  const [gear, setGear] = useState('');
+  // Mientras no lo toques, se propone el de tu jornada.
+  const [gearInput, setGear] = useState<string | null>(null);
+  const outingNow = target ?? active;
+  const gear = gearInput ?? (outingNow?.ownerId === me ? inheritedGear(outingNow.gear) : '');
   const [note, setNote] = useState('');
   const [shareExact, setShareExact] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -84,7 +89,7 @@ export function RegisterPage() {
     setWeight('');
     setLength('');
     setBait(NO_BAIT);
-    setGear('');
+    setGear(null);
     setNote('');
     setShareExact(false);
     setResult(null);
@@ -183,7 +188,6 @@ export function RegisterPage() {
     );
   }
 
-  const gears = [...new Set(myCatches.map((c) => c.gear).filter((g): g is string => Boolean(g)))];
   return (
     <form onSubmit={save} noValidate>
       <h1>Registrar captura</h1>
@@ -199,6 +203,7 @@ export function RegisterPage() {
       <SpeciesPicker value={species} onChange={setSpecies} />
       <MeasureFields weight={weight} length={length} onWeight={setWeight} onLength={setLength} />
       <BaitPicker value={bait} onChange={setBait} />
+      <GearPicker single value={gear} onChange={setGear} recent={recentGear(myCatches)} />
 
       {pastOuting && (
         <label className="field">
@@ -208,12 +213,7 @@ export function RegisterPage() {
       )}
 
       <details className="more">
-        <summary>Equipo y nota</summary>
-        <label className="field">
-          Equipo
-          <input list="gear-suggestions" value={gear} maxLength={120} onChange={(e) => setGear(e.target.value)} placeholder="Caña, carrete, línea…" />
-        </label>
-        <datalist id="gear-suggestions">{gears.map((g) => <option key={g} value={g} />)}</datalist>
+        <summary>Nota</summary>
         <label className="field">
           Nota
           <textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} />

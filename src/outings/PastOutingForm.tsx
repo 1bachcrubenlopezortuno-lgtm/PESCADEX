@@ -6,6 +6,8 @@ import { BaitPicker, NO_BAIT, type Bait } from '../lures/BaitPicker';
 import { ConditionsFields } from './ConditionsFields';
 import { conditionLabels, type Conditions } from './conditions';
 import { PlaceField } from './PlaceField';
+import { GearPicker } from '../gear/GearPicker';
+import { inheritedGear } from '../gear/rods';
 import { ErrorText } from '../ui/basics';
 import { MapPicker } from '../ui/MapPicker';
 import { MeasureFields, measureInvalid, toNumber } from '../ui/MeasureFields';
@@ -58,7 +60,7 @@ const emptyRow = (): Row => ({ id: crypto.randomUUID(), key: nextKey++, species:
  * Apuntar una jornada que ya pasó (día, horas, sitio, participantes y lo que se pescó),
  * o editar una existente si se pasa `initial` (sin la parte de peces).
  */
-export function PastOutingForm({ friends, onSave, onCancel, initial }: { friends: Profile[]; onSave(o: NewOuting, catches: PastCatch[]): Promise<void>; onCancel(): void; initial?: Outing }) {
+export function PastOutingForm({ friends, recentGear, onSave, onCancel, initial }: { friends: Profile[]; recentGear: string[]; onSave(o: NewOuting, catches: PastCatch[]): Promise<void>; onCancel(): void; initial?: Outing }) {
   const editing = Boolean(initial);
   const [day, setDay] = useState(initial ? dayOf(initial.startedAt) : '');
   const [from, setFrom] = useState(initial ? timeOf(initial.startedAt) : '');
@@ -68,6 +70,7 @@ export function PastOutingForm({ friends, onSave, onCancel, initial }: { friends
   const [location, setLocation] = useState<LatLng | null>(initial?.exact ?? null);
   const [placeName, setPlaceName] = useState(initial?.placeName ?? '');
   const [conditions, setConditions] = useState<Conditions>(initial?.conditions ?? {});
+  const [gear, setGear] = useState(initial?.gear ?? '');
   const [note, setNote] = useState(initial?.note ?? '');
   const [rows, setRows] = useState<Row[]>([]);
   const [busy, setBusy] = useState(false);
@@ -114,6 +117,7 @@ export function PastOutingForm({ friends, onSave, onCancel, initial }: { friends
           note: note.trim() || undefined,
           placeName: placeName.trim() || undefined,
           conditions,
+          gear: gear.trim() || undefined,
         },
         rows.map((r) => {
           const kg = toNumber(r.weight);
@@ -124,7 +128,7 @@ export function PastOutingForm({ friends, onSave, onCancel, initial }: { friends
             lengthCm: toNumber(r.length),
             bait: r.bait.text.trim() || undefined,
             lureId: r.bait.lureId,
-            gear: r.gear.trim() || undefined,
+            gear: r.gear.trim() || inheritedGear(gear) || undefined,
             photo: r.files[0],
           };
         }),
@@ -160,6 +164,7 @@ export function PastOutingForm({ friends, onSave, onCancel, initial }: { friends
         </select>
       </label>
 
+      <GearPicker value={gear} onChange={setGear} recent={recentGear} />
       <PlaceField value={placeName} onChange={setPlaceName} />
       <details className="more" open={editing && Boolean(location)}>
         <summary>{location ? 'Marcado en el mapa' : 'Marcar en el mapa'}</summary>
@@ -199,13 +204,7 @@ export function PastOutingForm({ friends, onSave, onCancel, initial }: { friends
           <SpeciesPicker value={r.species} onChange={(s) => update(r.key, { species: s })} />
           <MeasureFields weight={r.weight} length={r.length} onWeight={(v) => update(r.key, { weight: v })} onLength={(v) => update(r.key, { length: v })} />
           <BaitPicker value={r.bait} onChange={(bait) => update(r.key, { bait })} />
-          <details className="more">
-            <summary>{r.gear || 'Equipo'}</summary>
-            <label className="field">
-              Equipo
-              <input value={r.gear} maxLength={120} onChange={(e) => update(r.key, { gear: e.target.value })} placeholder="Caña, carrete, línea…" />
-            </label>
-          </details>
+          <GearPicker single value={r.gear} onChange={(v) => update(r.key, { gear: v })} recent={recentGear} hint={inheritedGear(gear) ? 'Si lo dejas vacío, se apunta el de la jornada.' : undefined} />
           <PhotoInput label="Foto" files={r.files} onChange={(files) => update(r.key, { files })} />
         </div>
       ))}

@@ -41,7 +41,6 @@ export function GroupPage() {
       <h1>Grupo</h1>
       <nav className="group-links" aria-label="Del grupo">
         <Link to="/ranking"><Icon name="ranking" />Ranking</Link>
-        <Link to="/salon"><Icon name="estrella" />Salón de la fama</Link>
         <Link to="/mapa"><Icon name="mapa" />Mapa</Link>
       </nav>
       <h2>Novedades</h2>

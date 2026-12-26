@@ -4,15 +4,17 @@ import { OUTING_MODE_LABEL, type LatLng, type OutingMode, type Profile } from '.
 import { ConditionsFields } from './ConditionsFields';
 import type { Conditions } from './conditions';
 import { PlaceField } from './PlaceField';
+import { GearPicker } from '../gear/GearPicker';
 import { ErrorText } from '../ui/basics';
 import type { StartInput } from './useActiveOuting';
 
-export function StartOutingForm({ friends, onStart, onCancel }: { friends: Profile[]; onStart(i: StartInput, at: LatLng | null): Promise<unknown>; onCancel(): void }) {
+export function StartOutingForm({ friends, recentGear, onStart, onCancel }: { friends: Profile[]; recentGear: string[]; onStart(i: StartInput, at: LatLng | null): Promise<unknown>; onCancel(): void }) {
   const [mode, setMode] = useState<OutingMode>('surfcasting');
   const [companions, setCompanions] = useState<string[]>([]);
   const [shareExact, setShareExact] = useState(false);
   const [placeName, setPlaceName] = useState('');
   const [conditions, setConditions] = useState<Conditions>({});
+  const [gear, setGear] = useState('');
   const [note, setNote] = useState('');
   // El GPS se pide al abrir: sirve para el tiempo y para la ubicación de la jornada.
   const { request } = useGeolocation();
@@ -33,7 +35,7 @@ export function StartOutingForm({ friends, onStart, onCancel }: { friends: Profi
     setBusy(true);
     setError(null);
     try {
-      await onStart({ mode, companionIds: companions, shareExact, note: note.trim() || undefined, placeName: placeName.trim() || undefined, conditions }, (await located.current) ?? null);
+      await onStart({ mode, companionIds: companions, shareExact, note: note.trim() || undefined, placeName: placeName.trim() || undefined, conditions, gear: gear.trim() || undefined }, (await located.current) ?? null);
     } catch {
       setError('No se pudo empezar la jornada. Revisa la conexión e inténtalo de nuevo.');
       setBusy(false);
@@ -50,6 +52,7 @@ export function StartOutingForm({ friends, onStart, onCancel }: { friends: Profi
         </select>
       </label>
       <PlaceField value={placeName} onChange={setPlaceName} />
+      <GearPicker value={gear} onChange={setGear} recent={recentGear} />
       <ConditionsFields value={conditions} onChange={setConditions} at={at} when={when} mode={mode} />
       {friends.length > 0 && (
         <fieldset className="field">

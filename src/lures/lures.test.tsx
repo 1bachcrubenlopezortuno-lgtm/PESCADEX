@@ -57,32 +57,17 @@ describe('con qué ha picado', () => {
   });
 });
 
-describe('salón de la fama', () => {
-  test('ordena por capturas válidas y enseña la mejor pieza', async () => {
-    backend.lures = [lure('l1', 'Vinilo rosa'), lure('l2', 'Shad verde', 'u2'), lure('l3', 'Sin estrenar')];
-    backend.catches = [
-      makeCatch({ lureId: 'l1', speciesId: 'lubina', weightG: 900 }),
-      makeCatch({ lureId: 'l2', speciesId: 'lubina', weightG: 2500, userId: 'u2' }),
-      makeCatch({ lureId: 'l2', speciesId: 'baila', userId: 'u1' }),
-      makeCatch({ lureId: 'l1', speciesId: 'baila', photoUrls: [] }),
-    ];
-    renderApp('/salon');
-    const cards = await screen.findAllByTestId('lure');
-    expect(cards[0]).toHaveTextContent('Shad verde');
-    expect(cards[0]).toHaveTextContent('2 capturas');
-    expect(cards[0]).toHaveTextContent('2,5 kg');
-    expect(cards[0]).toHaveTextContent('Pepe');
-    expect(cards[1]).toHaveTextContent('Vinilo rosa');
-    expect(cards[1]).toHaveTextContent('1 captura');
-    expect(cards[2]).toHaveTextContent('Por estrenar');
-  });
-  test('se llega desde Grupo y solo se borran los propios', async () => {
-    backend.lures = [lure('l2', 'Shad verde', 'u2')];
-    renderApp('/grupo');
-    await userEvent.click(await screen.findByRole('link', { name: /Salón de la fama/ }));
-    await screen.findByText('Shad verde');
-    expect(screen.queryByRole('button', { name: /Eliminar/ })).toBeNull();
-  });
+test('el salón de la fama ya no está y tus señuelos se gestionan en tu perfil', async () => {
+  backend.lures = [lure('l1', 'Vinilo rosa'), lure('l2', 'Shad verde', 'u2')];
+  const { unmount } = renderApp('/grupo');
+  await screen.findByRole('link', { name: 'Ranking' });
+  expect(screen.queryByText(/Salón de la fama/)).toBeNull();
+  unmount();
+  renderApp('/perfil');
+  await userEvent.click(await screen.findByRole('button', { name: 'Eliminar Vinilo rosa' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Sí, eliminar' }));
+  expect(api.deleteLure).toHaveBeenCalledWith(expect.objectContaining({ id: 'l1' }));
+  expect(screen.queryByText('Shad verde')).toBeNull();
 });
 
 describe('la jornada', () => {

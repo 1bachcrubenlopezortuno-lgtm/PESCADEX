@@ -1,7 +1,7 @@
 // Estado compartido para los mocks de supabase y api en tests de pantallas.
 import { vi } from 'vitest';
 import type { Species } from '../catalog/types';
-import type { Catch, Comment, Lure, Outing, Profile, Reaction, Spot } from '../data/types';
+import type { Catch, Comment, Lure, Outing, Profile, Reaction, Rod, Spot } from '../data/types';
 
 export const backend = {
   session: null as null | { user: { id: string; email: string } },
@@ -14,6 +14,7 @@ export const backend = {
   reactions: [] as Reaction[],
   comments: [] as Comment[],
   spots: [] as Spot[],
+  rods: [] as Rod[],
 };
 
 let n = 0;
@@ -30,7 +31,7 @@ export function makeOuting(over: Partial<Outing> = {}): Outing {
   n++;
   return {
     id: `o${n}`, ownerId: 'u1', startedAt: new Date().toISOString(), endedAt: null, mode: 'spinning', note: null, placeName: null, conditions: {},
-    companionIds: [], approx: null, exact: null, shareExact: false, createdAt: new Date().toISOString(), ...over,
+    companionIds: [], approx: null, exact: null, shareExact: false, gear: null, createdAt: new Date().toISOString(), ...over,
   };
 }
 
@@ -45,6 +46,7 @@ export function resetBackend() {
   backend.reactions = [];
   backend.comments = [];
   backend.spots = [];
+  backend.rods = [];
   localStorage.clear();
 }
 
@@ -108,6 +110,9 @@ export async function apiMock() {
     listSpots: vi.fn(async () => backend.spots),
     createSpot: vi.fn(async () => {}),
     deleteSpot: vi.fn(async () => {}),
+    listRods: vi.fn(async () => backend.rods),
+    saveRod: vi.fn(async (r: Rod) => { backend.rods = [...backend.rods.filter((x) => x.id !== r.id), r]; }),
+    deleteRod: vi.fn(async (id: string) => { backend.rods = backend.rods.filter((x) => x.id !== id); }),
     listLures: vi.fn(async () => backend.lures),
     createLure: vi.fn(async (l: { id: string; name: string; kind: Lure['kind'] }) => {
       const lure: Lure = { id: l.id, createdBy: backend.profile!.id, name: l.name, kind: l.kind, photoPath: `u1/lures/${l.id}.jpg`, photoUrl: 'https://foto/vinilo.jpg' };

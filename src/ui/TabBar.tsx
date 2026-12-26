@@ -5,7 +5,7 @@ const TABS: { to: string; label: string; icon: IconName; also?: string[]; primar
   { to: '/', label: 'Pescadex', icon: 'pescadex', also: ['/especie'] },
   { to: '/cuaderno', label: 'Cuaderno', icon: 'cuaderno', also: ['/jornada', '/captura'] },
   { to: '/registrar', label: 'Registrar', icon: 'mas', primary: true },
-  { to: '/grupo', label: 'Grupo', icon: 'grupo', also: ['/ranking', '/salon', '/mapa'] },
+  { to: '/grupo', label: 'Grupo', icon: 'grupo', also: ['/ranking', '/mapa'] },
   { to: '/perfil', label: 'Perfil', icon: 'perfil' },
 ];
 

@@ -37,6 +37,8 @@ export interface Outing {
   approx: LatLng | null;
   exact: LatLng | null;
   shareExact: boolean;
+  /** Cañas y montaje, una por línea. */
+  gear: string | null;
   createdAt: string;
   pending?: boolean;
 }
@@ -90,6 +92,19 @@ export interface NewOuting {
   note?: string;
   placeName?: string;
   conditions?: Conditions;
+  gear?: string;
+}
+
+/** Caña personal con su montaje. Los campos sin rellenar van vacíos. */
+export interface Rod {
+  id: string;
+  name: string;
+  rod: string;
+  reel: string;
+  action: string;
+  line: string;
+  leader: string;
+  extras: string;
 }
 
 export type LureKind = 'vinilo' | 'minnow' | 'paseante' | 'popper' | 'jig' | 'cucharilla' | 'pluma' | 'otro';

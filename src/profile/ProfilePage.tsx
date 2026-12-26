@@ -5,6 +5,7 @@ import { SPECIES_BY_ID } from '../catalog/catalog';
 import { listOutings, listProfiles, toGameCatch, updateMyAvatar, updateMyName } from '../data/api';
 import { Avatar } from '../ui/Avatar';
 import type { Outing, Profile } from '../data/types';
+import { MyGear } from '../gear/MyGear';
 import { levelInfo } from '../game/levels';
 import { pescadexProgress, unlockedSpeciesIds } from '../game/pescadex';
 import { isValidCatch, totalXp } from '../game/xp';
@@ -146,6 +147,8 @@ export function ProfilePage() {
           <button className="btn secondary" style={{ marginTop: 10 }} onClick={() => setChoosing(false)}>Cancelar</button>
         </div>
       )}
+
+      {own && <MyGear me={id} />}
 
       <h2>Récords</h2>
       {records.length ? (
