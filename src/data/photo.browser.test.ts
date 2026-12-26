@@ -51,3 +51,12 @@ test('la foto se comprime a 1600 px, < 1 MB y sin EXIF de GPS', async () => {
 test('una imagen que el navegador no sabe abrir da un error reconocible', async () => {
   await expect(preparePhoto(new File(['no soy una imagen'], 'IMG_1.HEIC', { type: 'image/heic' }))).rejects.toBeInstanceOf(UnreadablePhoto);
 }, 20_000);
+
+test('acepta fotos WebP y las pasa a JPEG', async () => {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 300;
+  canvas.getContext('2d')!.fillRect(0, 0, 300, 300);
+  const webp = await new Promise<Blob>((r) => canvas.toBlob((b) => r(b!), 'image/webp'));
+  expect(webp.type).toBe('image/webp');
+  expect((await preparePhoto(new File([webp], 'f.webp', { type: 'image/webp' }))).type).toBe('image/jpeg');
+}, 20_000);

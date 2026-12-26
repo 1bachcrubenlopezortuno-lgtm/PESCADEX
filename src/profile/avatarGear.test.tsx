@@ -35,6 +35,20 @@ describe('foto de perfil', () => {
     expect(api.updateMyAvatar).toHaveBeenCalledWith('u1/c-d/1.jpg');
   });
 
+  test('subes cualquier foto aunque no tengas capturas, y si falla lo explica', async () => {
+    backend.profile = { id: 'u1', displayName: 'Ana', avatarPath: 'u1/avatar/vieja.jpg' };
+    backend.profiles = [backend.profile];
+    renderApp('/perfil');
+    await userEvent.click(await screen.findByRole('button', { name: 'Cambiar foto' }));
+    const file = new File(['x'], 'carpa.webp', { type: 'image/webp' });
+    vi.mocked(api.uploadMyAvatar).mockRejectedValueOnce(new Error('network'));
+    await userEvent.upload(screen.getByLabelText('Subir una foto'), file);
+    expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo cambiar la foto');
+    await userEvent.upload(screen.getByLabelText('Subir una foto'), file);
+    await waitFor(() => expect(screen.queryByText('Elige tu foto de perfil')).toBeNull());
+    expect(api.uploadMyAvatar).toHaveBeenLastCalledWith(expect.any(Blob), 'u1/avatar/vieja.jpg');
+  });
+
   test('se muestra la foto en el perfil', async () => {
     backend.profile = { id: 'u1', displayName: 'Ana', avatarPath: 'u1/c/1.jpg', avatarUrl: 'https://foto/avatar.jpg' };
     backend.profiles = [backend.profile];

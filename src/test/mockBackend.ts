@@ -72,6 +72,7 @@ export async function apiMock() {
     joinGroup: vi.fn(async () => backend.profile),
     updateMyName: vi.fn(async () => {}),
     updateMyAvatar: vi.fn(async () => {}),
+    uploadMyAvatar: vi.fn(async () => {}),
     listProfiles: vi.fn(async () => backend.profiles),
     listCatches: vi.fn(async (f: { userId?: string; outingId?: string } = {}) =>
       backend.catches.filter((c) => (!f.userId || c.userId === f.userId) && (!f.outingId || c.outingId === f.outingId)),

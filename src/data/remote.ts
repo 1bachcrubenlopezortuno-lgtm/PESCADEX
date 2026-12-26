@@ -70,6 +70,21 @@ export async function updateMyAvatar(path: string | null): Promise<void> {
   fail(error);
 }
 
+/** Sube una foto cualquiera como foto de perfil y borra la que hubiera subido antes por esta vía. */
+export async function uploadMyAvatar(photo: Blob, previous: string | null): Promise<void> {
+  const id = await currentUserId();
+  const path = `${id}/avatar/${crypto.randomUUID()}.jpg`;
+  fail((await supabase.storage.from(PHOTO_BUCKET).upload(path, photo, { contentType: 'image/jpeg' })).error);
+  try {
+    await updateMyAvatar(path);
+  } catch (e) {
+    await supabase.storage.from(PHOTO_BUCKET).remove([path]);
+    throw e;
+  }
+  // Las fotos de capturas no se tocan: solo se limpia la carpeta de fotos de perfil.
+  if (previous?.startsWith(`${id}/avatar/`)) await supabase.storage.from(PHOTO_BUCKET).remove([previous]);
+}
+
 // ---------- Jornadas ----------
 export async function createOuting(o: NewOuting): Promise<void> {
   const { error } = await supabase.from('outings').upsert(

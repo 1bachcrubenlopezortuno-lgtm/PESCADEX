@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
 import { SPECIES_BY_ID } from '../catalog/catalog';
-import { listOutings, listProfiles, toGameCatch, updateMyAvatar, updateMyName } from '../data/api';
+import { listOutings, listProfiles, toGameCatch, updateMyAvatar, updateMyName, uploadMyAvatar } from '../data/api';
+import { preparePhoto } from '../data/photo';
+import { photoErrorText } from '../data/photoError';
 import { Avatar } from '../ui/Avatar';
 import type { Outing, Profile } from '../data/types';
 import { MyGear } from '../gear/MyGear';
@@ -26,6 +28,7 @@ export function ProfilePage() {
   const [name, setName] = useState('');
   const [nameError, setNameError] = useState<string | null>(null);
   const [choosing, setChoosing] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [avatarError, setAvatarError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -69,6 +72,22 @@ export function ProfilePage() {
       setChoosing(false);
     } catch {
       setAvatarError('No se pudo cambiar la foto. Inténtalo de nuevo.');
+    }
+  }
+
+  async function uploadAvatar(file: File | undefined) {
+    if (!file || uploading) return;
+    setUploading(true);
+    setAvatarError(null);
+    try {
+      await uploadMyAvatar(await preparePhoto(file), person?.avatarPath ?? null);
+      await refresh();
+      setProfiles(await listProfiles());
+      setChoosing(false);
+    } catch (err) {
+      setAvatarError(`No se pudo cambiar la foto. ${photoErrorText(err)}`);
+    } finally {
+      setUploading(false);
     }
   }
 
@@ -129,7 +148,12 @@ export function ProfilePage() {
       {own && choosing && (
         <div className="card" style={{ marginTop: 12 }}>
           <h2>Elige tu foto de perfil</h2>
-          {myPhotos.length ? (
+          <div className="photo-input">
+            <input id="avatar-file" className="sr-only" type="file" accept="image/*" disabled={uploading} aria-label="Subir una foto" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; void uploadAvatar(f); }} />
+            <label htmlFor="avatar-file" className="photo-drop small"><Icon name="camara" /><span role="status">{uploading ? 'Subiendo foto…' : 'Subir una foto'}</span></label>
+          </div>
+          {myPhotos.length > 0 && <p className="muted">O usa una de tus capturas:</p>}
+          {myPhotos.length > 0 && (
             <div className="gallery avatar-choices" role="group" aria-label="Tus fotos">
               {myPhotos.map((ph) => {
                 const sp = SPECIES_BY_ID[ph.speciesId]?.commonName ?? 'tu captura';
@@ -140,8 +164,6 @@ export function ProfilePage() {
                 );
               })}
             </div>
-          ) : (
-            <p className="muted">Aún no has subido fotos. Registra una captura con foto y podrás usarla aquí.</p>
           )}
           {avatarError && <ErrorText>{avatarError}</ErrorText>}
           <button className="btn secondary" style={{ marginTop: 10 }} onClick={() => setChoosing(false)}>Cancelar</button>
