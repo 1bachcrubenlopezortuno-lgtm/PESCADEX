@@ -4,9 +4,8 @@ import { useAuth } from '../auth/AuthProvider';
 import { SPECIES_BY_ID } from '../catalog/catalog';
 import { listCatches, listOutings, listProfiles } from '../data/api';
 import type { Catch, Outing, Profile } from '../data/types';
-import { Icon } from '../ui/icons';
 import { Avatar } from '../ui/Avatar';
-import { ErrorText, Loading, Segmented, usePageTitle } from '../ui/basics';
+import { BackLink, ErrorText, Loading, Segmented, usePageTitle } from '../ui/basics';
 import { formatLength, formatWeight } from '../ui/format';
 import { speciesRecords, standings, type Standing } from './standings';
 
@@ -50,11 +49,8 @@ export function RankingPage() {
 
   return (
     <div>
+      <BackLink to="/grupo" />
       <h1>Ranking</h1>
-      <Link className="hall-link" to="/salon">
-        <span><strong>Salón de la fama</strong><small>Los vinilos y señuelos que más pescan</small></span>
-        <Icon name="siguiente" />
-      </Link>
       <Segmented<Board> label="Clasificar por" options={BOARDS} value={board} onChange={setBoard} />
       {error && <ErrorText>{error}</ErrorText>}
       {!data && !error && <Loading what="Cargando el ranking…" />}

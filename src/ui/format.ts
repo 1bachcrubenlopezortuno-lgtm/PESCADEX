@@ -43,3 +43,14 @@ export function formatTime(iso: string): string {
 export function formatDayShort(iso: string): string {
   return new Date(iso).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 }
+
+const rtf = new Intl.RelativeTimeFormat('es', { numeric: 'auto' });
+/** "hace 5 minutos", "ayer"… y a partir de una semana, la fecha. */
+export function timeAgo(iso: string, now = Date.now()): string {
+  const min = Math.round((new Date(iso).getTime() - now) / 60_000);
+  if (min > -1) return 'ahora mismo';
+  if (min > -60) return rtf.format(min, 'minute');
+  if (min > -60 * 24) return rtf.format(Math.round(min / 60), 'hour');
+  if (min > -60 * 24 * 7) return rtf.format(Math.round(min / 1440), 'day');
+  return new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+}

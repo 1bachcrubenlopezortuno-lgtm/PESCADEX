@@ -26,9 +26,9 @@ beforeEach(() => {
 
 const rows = () => screen.getAllByTestId('rank-row').map((r) => r.textContent ?? '');
 
-test('la pestaña Ranking está en la barra inferior', async () => {
+test('la pestaña Grupo está en la barra inferior', async () => {
   renderApp('/');
-  expect(await screen.findByRole('link', { name: /Ranking/ })).toHaveAttribute('href', '/ranking');
+  expect(await screen.findByRole('link', { name: 'Grupo' })).toHaveAttribute('href', '/grupo');
 });
 
 test('ordena por capturas válidas (con foto)', async () => {

@@ -1,18 +1,28 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { OUTING_MODE_LABEL, type OutingMode, type Profile } from '../data/types';
+import { useGeolocation } from '../catches/useGeolocation';
+import { OUTING_MODE_LABEL, type LatLng, type OutingMode, type Profile } from '../data/types';
 import { ConditionsFields } from './ConditionsFields';
 import type { Conditions } from './conditions';
 import { PlaceField } from './PlaceField';
 import { ErrorText } from '../ui/basics';
 import type { StartInput } from './useActiveOuting';
 
-export function StartOutingForm({ friends, onStart, onCancel }: { friends: Profile[]; onStart(i: StartInput): Promise<unknown>; onCancel(): void }) {
+export function StartOutingForm({ friends, onStart, onCancel }: { friends: Profile[]; onStart(i: StartInput, at: LatLng | null): Promise<unknown>; onCancel(): void }) {
   const [mode, setMode] = useState<OutingMode>('surfcasting');
   const [companions, setCompanions] = useState<string[]>([]);
   const [shareExact, setShareExact] = useState(false);
   const [placeName, setPlaceName] = useState('');
   const [conditions, setConditions] = useState<Conditions>({});
   const [note, setNote] = useState('');
+  // El GPS se pide al abrir: sirve para el tiempo y para la ubicación de la jornada.
+  const { request } = useGeolocation();
+  const [at, setAt] = useState<LatLng | null>(null);
+  const located = useRef<Promise<LatLng | null> | null>(null);
+  const [when] = useState(() => new Date().toISOString());
+  useEffect(() => {
+    located.current = request();
+    void located.current.then(setAt);
+  }, [request]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -23,7 +33,7 @@ export function StartOutingForm({ friends, onStart, onCancel }: { friends: Profi
     setBusy(true);
     setError(null);
     try {
-      await onStart({ mode, companionIds: companions, shareExact, note: note.trim() || undefined, placeName: placeName.trim() || undefined, conditions });
+      await onStart({ mode, companionIds: companions, shareExact, note: note.trim() || undefined, placeName: placeName.trim() || undefined, conditions }, (await located.current) ?? null);
     } catch {
       setError('No se pudo empezar la jornada. Revisa la conexión e inténtalo de nuevo.');
       setBusy(false);
@@ -40,7 +50,7 @@ export function StartOutingForm({ friends, onStart, onCancel }: { friends: Profi
         </select>
       </label>
       <PlaceField value={placeName} onChange={setPlaceName} />
-      <ConditionsFields value={conditions} onChange={setConditions} />
+      <ConditionsFields value={conditions} onChange={setConditions} at={at} when={when} mode={mode} />
       {friends.length > 0 && (
         <fieldset className="field">
           <legend>Compañeros</legend>

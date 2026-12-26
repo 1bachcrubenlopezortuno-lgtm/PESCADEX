@@ -37,6 +37,8 @@ export interface Outing {
   approx: LatLng | null;
   exact: LatLng | null;
   shareExact: boolean;
+  createdAt: string;
+  pending?: boolean;
 }
 
 export interface Catch {
@@ -57,6 +59,9 @@ export interface Catch {
   photoPaths: string[];
   gear: string | null;
   lureId: string | null;
+  createdAt: string;
+  /** Guardada en el móvil, aún sin subir. */
+  pending?: boolean;
 }
 
 export interface NewCatch {
@@ -107,4 +112,37 @@ export interface Lure {
   kind: LureKind;
   photoPath: string;
   photoUrl: string;
+}
+
+export type ReactionKind = 'aplauso' | 'fuego' | 'risa' | 'envidia';
+export const REACTIONS: Record<ReactionKind, { emoji: string; label: string }> = {
+  aplauso: { emoji: '👏', label: 'Bravo' },
+  fuego: { emoji: '🔥', label: 'Vaya bicho' },
+  risa: { emoji: '😂', label: 'Me parto' },
+  envidia: { emoji: '😤', label: 'Qué envidia' },
+};
+
+export interface Reaction {
+  catchId: string;
+  userId: string;
+  kind: ReactionKind;
+}
+
+export interface Comment {
+  id: string;
+  catchId: string;
+  userId: string;
+  body: string;
+  createdAt: string;
+}
+
+export interface Spot {
+  id: string;
+  name: string;
+  water: 'mar' | 'dulce';
+  note: string;
+  lat: number;
+  lng: number;
+  /** Solo en los que añade el grupo. */
+  createdBy?: string;
 }

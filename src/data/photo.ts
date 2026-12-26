@@ -8,6 +8,6 @@ export async function preparePhoto(file: File): Promise<Blob> {
     fileType: 'image/jpeg',
     initialQuality: 0.8,
     preserveExif: false,
-    useWebWorker: true,
+    useWebWorker: false, // el worker se descarga de un CDN: sin cobertura no serviría
   });
 }

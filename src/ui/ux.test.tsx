@@ -34,12 +34,23 @@ describe('entrar sin cobertura', () => {
   });
 });
 
+test('sin cobertura entra con el último perfil aunque la sesión no se pueda renovar', async () => {
+  const { authMock } = await import('../test/mockBackend');
+  const { rememberProfile } = await import('../data/session');
+  rememberProfile(backend.profile);
+  authMock.getSession.mockResolvedValueOnce({ data: { session: null }, error: new Error('Failed to fetch') } as never);
+  renderApp('/');
+  expect(await screen.findByRole('heading', { name: 'Pescadex' })).toBeInTheDocument();
+  await new Promise((r) => setTimeout(r, 50));
+  expect(screen.queryByLabelText('Contraseña')).toBeNull();
+});
+
 describe('navegación', () => {
   test('al cambiar de pantalla cambia el título y el foco pasa al contenido', async () => {
     renderApp('/');
     await waitFor(() => expect(document.title).toBe('Pescadex'));
-    await userEvent.click(screen.getByRole('link', { name: 'Ranking' }));
-    await waitFor(() => expect(document.title).toBe('Ranking · Pescadex'));
+    await userEvent.click(screen.getByRole('link', { name: 'Grupo' }));
+    await waitFor(() => expect(document.title).toBe('Grupo · Pescadex'));
     expect(screen.getByRole('main')).toHaveFocus();
   });
   test('la barra inferior tiene nombre y hay un salto al contenido', async () => {

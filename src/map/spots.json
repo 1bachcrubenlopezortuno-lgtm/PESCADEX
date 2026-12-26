@@ -1,0 +1,386 @@
+[
+ {
+  "id": "isla-canela",
+  "name": "Playa de Isla Canela",
+  "water": "mar",
+  "lat": 37.175,
+  "lng": -7.37,
+  "note": "Arena, junto a la desembocadura del Guadiana."
+ },
+ {
+  "id": "la-antilla",
+  "name": "Playa de La Antilla",
+  "water": "mar",
+  "lat": 37.207,
+  "lng": -7.21,
+  "note": "Playa abierta y larga para lance."
+ },
+ {
+  "id": "punta-umbria",
+  "name": "Punta Umbría",
+  "water": "mar",
+  "lat": 37.175,
+  "lng": -6.96,
+  "note": "Playa y ría del Tinto-Odiel."
+ },
+ {
+  "id": "mazagon",
+  "name": "Playa de Mazagón",
+  "water": "mar",
+  "lat": 37.127,
+  "lng": -6.82,
+  "note": "Arena al pie de los acantilados."
+ },
+ {
+  "id": "matalascanas",
+  "name": "Matalascañas",
+  "water": "mar",
+  "lat": 36.996,
+  "lng": -6.55,
+  "note": "Playa urbana junto a Doñana. Fuera de los límites del parque."
+ },
+ {
+  "id": "la-jara",
+  "name": "La Jara, Sanlúcar",
+  "water": "mar",
+  "lat": 36.765,
+  "lng": -6.39,
+  "note": "Boca del Guadalquivir. Terreno de corvinas y bailas."
+ },
+ {
+  "id": "chipiona",
+  "name": "Chipiona",
+  "water": "mar",
+  "lat": 36.738,
+  "lng": -6.44,
+  "note": "Roca y corrales junto al faro."
+ },
+ {
+  "id": "rota",
+  "name": "La Costilla, Rota",
+  "water": "mar",
+  "lat": 36.617,
+  "lng": -6.37,
+  "note": "Playa con piedra cerca. Zona de urtas desde barco."
+ },
+ {
+  "id": "victoria",
+  "name": "Playa de la Victoria, Cádiz",
+  "water": "mar",
+  "lat": 36.508,
+  "lng": -6.28,
+  "note": "Playa urbana, mejor de noche."
+ },
+ {
+  "id": "cortadura",
+  "name": "Cortadura, Cádiz",
+  "water": "mar",
+  "lat": 36.483,
+  "lng": -6.265,
+  "note": "Arenal largo al sur de la ciudad."
+ },
+ {
+  "id": "camposoto",
+  "name": "Camposoto, San Fernando",
+  "water": "mar",
+  "lat": 36.42,
+  "lng": -6.225,
+  "note": "Playa abierta. Infórmate de los límites del parque natural."
+ },
+ {
+  "id": "la-barrosa",
+  "name": "La Barrosa, Chiclana",
+  "water": "mar",
+  "lat": 36.37,
+  "lng": -6.18,
+  "note": "Arenal muy largo."
+ },
+ {
+  "id": "fontanilla",
+  "name": "La Fontanilla, Conil",
+  "water": "mar",
+  "lat": 36.284,
+  "lng": -6.096,
+  "note": "Playa con piedra suelta en los extremos."
+ },
+ {
+  "id": "barbate",
+  "name": "Hierbabuena, Barbate",
+  "water": "mar",
+  "lat": 36.187,
+  "lng": -5.935,
+  "note": "Playa junto al puerto y los acantilados."
+ },
+ {
+  "id": "zahara",
+  "name": "Zahara de los Atunes",
+  "water": "mar",
+  "lat": 36.135,
+  "lng": -5.848,
+  "note": "Playa abierta al Atlántico."
+ },
+ {
+  "id": "los-lances",
+  "name": "Los Lances, Tarifa",
+  "water": "mar",
+  "lat": 36.03,
+  "lng": -5.63,
+  "note": "Mucho viento. Zona de parque natural: consulta las normas."
+ },
+ {
+  "id": "getares",
+  "name": "Getares, Algeciras",
+  "water": "mar",
+  "lat": 36.1,
+  "lng": -5.445,
+  "note": "Ensenada resguardada del poniente."
+ },
+ {
+  "id": "la-linea",
+  "name": "Playa de Levante, La Línea",
+  "water": "mar",
+  "lat": 36.17,
+  "lng": -5.335,
+  "note": "Mediterráneo, junto al Peñón."
+ },
+ {
+  "id": "sabinillas",
+  "name": "Sabinillas",
+  "water": "mar",
+  "lat": 36.366,
+  "lng": -5.226,
+  "note": "Playa con caída rápida."
+ },
+ {
+  "id": "estepona",
+  "name": "La Rada, Estepona",
+  "water": "mar",
+  "lat": 36.42,
+  "lng": -5.15,
+  "note": "Playa urbana, de noche."
+ },
+ {
+  "id": "cabopino",
+  "name": "Cabopino, Marbella",
+  "water": "mar",
+  "lat": 36.485,
+  "lng": -4.742,
+  "note": "Playa junto al puerto y las dunas."
+ },
+ {
+  "id": "fuengirola",
+  "name": "Fuengirola",
+  "water": "mar",
+  "lat": 36.53,
+  "lng": -4.62,
+  "note": "Playas y espigones."
+ },
+ {
+  "id": "misericordia",
+  "name": "La Misericordia, Málaga",
+  "water": "mar",
+  "lat": 36.685,
+  "lng": -4.445,
+  "note": "Playa urbana amplia."
+ },
+ {
+  "id": "rincon",
+  "name": "Rincón de la Victoria",
+  "water": "mar",
+  "lat": 36.714,
+  "lng": -4.28,
+  "note": "Playa y piedra hacia los Cantales."
+ },
+ {
+  "id": "torre-del-mar",
+  "name": "Torre del Mar",
+  "water": "mar",
+  "lat": 36.738,
+  "lng": -4.093,
+  "note": "Playa larga junto al río Vélez."
+ },
+ {
+  "id": "burriana",
+  "name": "Burriana, Nerja",
+  "water": "mar",
+  "lat": 36.751,
+  "lng": -3.866,
+  "note": "Playa con roca en los lados."
+ },
+ {
+  "id": "salobrena",
+  "name": "Salobreña",
+  "water": "mar",
+  "lat": 36.737,
+  "lng": -3.593,
+  "note": "Playa junto al Peñón."
+ },
+ {
+  "id": "motril",
+  "name": "Playa de Poniente, Motril",
+  "water": "mar",
+  "lat": 36.722,
+  "lng": -3.54,
+  "note": "Piedra menuda, profundidad cerca."
+ },
+ {
+  "id": "calahonda",
+  "name": "Calahonda, Granada",
+  "water": "mar",
+  "lat": 36.7,
+  "lng": -3.41,
+  "note": "Fondo que cae pronto."
+ },
+ {
+  "id": "la-rabita",
+  "name": "La Rábita",
+  "water": "mar",
+  "lat": 36.748,
+  "lng": -3.175,
+  "note": "Playa tranquila."
+ },
+ {
+  "id": "adra",
+  "name": "Adra",
+  "water": "mar",
+  "lat": 36.745,
+  "lng": -3.02,
+  "note": "Playas a los lados del puerto."
+ },
+ {
+  "id": "almerimar",
+  "name": "Almerimar",
+  "water": "mar",
+  "lat": 36.695,
+  "lng": -2.795,
+  "note": "Playa y escollera."
+ },
+ {
+  "id": "roquetas",
+  "name": "Roquetas de Mar",
+  "water": "mar",
+  "lat": 36.755,
+  "lng": -2.605,
+  "note": "Playas con piedra."
+ },
+ {
+  "id": "retamar",
+  "name": "Retamar, Almería",
+  "water": "mar",
+  "lat": 36.84,
+  "lng": -2.32,
+  "note": "Al oeste de Cabo de Gata. Dentro del parque hay zonas prohibidas."
+ },
+ {
+  "id": "carboneras",
+  "name": "Carboneras",
+  "water": "mar",
+  "lat": 36.995,
+  "lng": -1.888,
+  "note": "Playa del pueblo, junto al parque natural."
+ },
+ {
+  "id": "mojacar",
+  "name": "Mojácar",
+  "water": "mar",
+  "lat": 37.13,
+  "lng": -1.83,
+  "note": "Playas largas."
+ },
+ {
+  "id": "villaricos",
+  "name": "Villaricos",
+  "water": "mar",
+  "lat": 37.245,
+  "lng": -1.77,
+  "note": "Boca del Almanzora."
+ },
+ {
+  "id": "bornos",
+  "name": "Embalse de Bornos",
+  "water": "dulce",
+  "lat": 36.8,
+  "lng": -5.72,
+  "note": "Black bass y carpa."
+ },
+ {
+  "id": "arcos",
+  "name": "Embalse de Arcos",
+  "water": "dulce",
+  "lat": 36.76,
+  "lng": -5.79,
+  "note": "Junto al pueblo. Carpa y bass."
+ },
+ {
+  "id": "vinuela",
+  "name": "Embalse de La Viñuela",
+  "water": "dulce",
+  "lat": 36.875,
+  "lng": -4.18,
+  "note": "Black bass, carpa y barbo."
+ },
+ {
+  "id": "guadalhorce",
+  "name": "Embalse Conde de Guadalhorce",
+  "water": "dulce",
+  "lat": 36.93,
+  "lng": -4.8,
+  "note": "En El Chorro. Mucha gente en verano."
+ },
+ {
+  "id": "iznajar",
+  "name": "Embalse de Iznájar",
+  "water": "dulce",
+  "lat": 37.265,
+  "lng": -4.32,
+  "note": "El más grande de Andalucía. Bass, carpa y barbo."
+ },
+ {
+  "id": "cubillas",
+  "name": "Embalse del Cubillas",
+  "water": "dulce",
+  "lat": 37.28,
+  "lng": -3.67,
+  "note": "Cerca de Granada. Carpa."
+ },
+ {
+  "id": "negratin",
+  "name": "Embalse del Negratín",
+  "water": "dulce",
+  "lat": 37.57,
+  "lng": -2.95,
+  "note": "Carpa, barbo y bass."
+ },
+ {
+  "id": "brena",
+  "name": "Embalse de La Breña II",
+  "water": "dulce",
+  "lat": 37.85,
+  "lng": -5.05,
+  "note": "Black bass en Sierra Morena."
+ },
+ {
+  "id": "tranco",
+  "name": "Embalse del Tranco",
+  "water": "dulce",
+  "lat": 38.17,
+  "lng": -2.79,
+  "note": "En la sierra de Cazorla y Segura."
+ },
+ {
+  "id": "giribaile",
+  "name": "Embalse de Giribaile",
+  "water": "dulce",
+  "lat": 38.11,
+  "lng": -3.49,
+  "note": "Carpa, bass y lucio."
+ },
+ {
+  "id": "coria",
+  "name": "Guadalquivir en Coria del Río",
+  "water": "dulce",
+  "lat": 37.285,
+  "lng": -6.05,
+  "note": "Tramo bajo con marea. Lisas, carpas y barbos."
+ }
+]

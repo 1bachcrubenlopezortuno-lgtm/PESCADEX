@@ -76,9 +76,9 @@ describe('salón de la fama', () => {
     expect(cards[1]).toHaveTextContent('1 captura');
     expect(cards[2]).toHaveTextContent('Por estrenar');
   });
-  test('se llega desde el Ranking y solo se borran los propios', async () => {
+  test('se llega desde Grupo y solo se borran los propios', async () => {
     backend.lures = [lure('l2', 'Shad verde', 'u2')];
-    renderApp('/ranking');
+    renderApp('/grupo');
     await userEvent.click(await screen.findByRole('link', { name: /Salón de la fama/ }));
     await screen.findByText('Shad verde');
     expect(screen.queryByRole('button', { name: /Eliminar/ })).toBeNull();

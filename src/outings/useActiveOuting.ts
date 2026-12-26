@@ -57,6 +57,7 @@ export function useActiveOuting() {
         approx: null,
         exact: location,
         shareExact: input.shareExact,
+        createdAt: new Date().toISOString(),
       };
       await createOuting({ id: outing.id, startedAt: outing.startedAt, mode: input.mode, companionIds: input.companionIds, location, shareExact: input.shareExact, note: input.note, placeName: input.placeName, conditions: input.conditions });
       setActive(outing);

@@ -7,6 +7,7 @@ import { BackLink, ErrorText, Loading, RarityTag, usePageTitle } from '../ui/bas
 import { DangerAction } from '../ui/DangerAction';
 import { Icon } from '../ui/icons';
 import { preparePhoto } from '../data/photo';
+import { Social } from '../group/Social';
 import { EditCatchForm } from './EditCatchForm';
 import type { Catch, Profile } from '../data/types';
 import { formatDateTime, formatLength, formatWeight } from '../ui/format';
@@ -87,6 +88,7 @@ export function CatchPage() {
         {c.note && <div><dt>Nota</dt><dd>{c.note}</dd></div>}
         <div><dt>Sitio</dt><dd><LocationLine exact={c.exact} approx={c.approx} /></dd></div>
       </dl>}
+      {c.pending ? <p className="notice">Guardada en el móvil. Se subirá sola cuando haya conexión.</p> : <Social catchId={c.id} catchOwner={c.userId} profiles={profiles} />}
       <p className="row">
         <Link className="btn secondary" to={`/jornada/${c.outingId}`}>Ver la jornada</Link>
         {s && <Link className="btn secondary" to={`/especie/${s.id}`}>Ver la especie</Link>}

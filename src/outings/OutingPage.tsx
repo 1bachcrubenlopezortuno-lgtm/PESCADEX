@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthProvider';
 import { SPECIES_BY_ID } from '../catalog/catalog';
 import { deleteOuting, getOuting, listLures, listProfiles, updateOuting } from '../data/api';
 import { Avatar } from '../ui/Avatar';
+import { moonLabel } from '../weather/moon';
 import { conditionLabels } from './conditions';
 import { OutingScene } from './OutingScene';
 import { PastOutingForm } from './PastOutingForm';
@@ -65,9 +66,10 @@ export function OutingPage() {
             <p>{formatDay(outing.startedAt)}</p>
             <p className="muted">{outing.endedAt ? `De ${formatTime(outing.startedAt)} a ${formatTime(outing.endedAt)}` : `Desde las ${formatTime(outing.startedAt)}, sin terminar`}</p>
             <ul className="tags" aria-label="Cómo estaba el día">
-              {[OUTING_MODE_LABEL[outing.mode], ...conditionLabels(outing.conditions)].map((t) => <li key={t} className="tag">{t}</li>)}
+              {[OUTING_MODE_LABEL[outing.mode], ...conditionLabels(outing.conditions), moonLabel(outing.startedAt)].map((t) => <li key={t} className="tag">{t}</li>)}
             </ul>
           </header>
+          {outing.pending && <p className="notice">Guardada en el móvil. Se subirá sola cuando haya conexión.</p>}
           {outing.note && <p className="lead">{outing.note}</p>}
 
           <h2>Participantes</h2>

@@ -8,7 +8,17 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      workbox: { globPatterns: ['**/*.{js,css,html,woff2}'] },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,woff2}'],
+        runtimeCaching: [
+          {
+            // Fotos ya vistas: disponibles sin cobertura. La firma de la URL cambia; la foto no.
+            urlPattern: /\/storage\/v1\/object\/sign\/catch-photos\//,
+            handler: 'CacheFirst',
+            options: { cacheName: 'fotos', matchOptions: { ignoreSearch: true }, expiration: { maxEntries: 120, purgeOnQuotaError: true }, cacheableResponse: { statuses: [0, 200] } },
+          },
+        ],
+      },
       includeAssets: ['icons/apple-touch-icon.png'],
       manifest: {
         id: '/',

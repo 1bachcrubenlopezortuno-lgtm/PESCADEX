@@ -168,7 +168,7 @@ export function PastOutingForm({ friends, onSave, onCancel, initial }: { friends
 
       <details className="more" open={editing}>
         <summary>{conditionLabels(conditions).join(', ') || 'Cómo estaba el día'}</summary>
-        <div className="more-body"><ConditionsFields value={conditions} onChange={setConditions} /></div>
+        <div className="more-body"><ConditionsFields value={conditions} onChange={setConditions} at={location} when={day && from ? localDateTime(day, from).toISOString() : null} mode={mode} /></div>
       </details>
 
       {friends.length > 0 && (

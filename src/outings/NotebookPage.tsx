@@ -43,7 +43,10 @@ export function NotebookPage() {
 
   return (
     <div>
-      <h1>Cuaderno</h1>
+      <div className="title-row">
+        <h1>Cuaderno</h1>
+        <Link className="chip" to="/mapa"><Icon name="mapa" size={20} />Mapa</Link>
+      </div>
       {active ? (
         <div className="card active-outing">
           <OutingScene className="banner" mode={active.mode} conditions={active.conditions} startedAt={active.startedAt} />
@@ -69,8 +72,8 @@ export function NotebookPage() {
         <StartOutingForm
           friends={profiles.filter((p) => p.id !== me)}
           onCancel={() => setForm('none')}
-          onStart={async (i) => {
-            await start(i);
+          onStart={async (i, at) => {
+            await start(i, at);
             setForm('none');
           }}
         />
@@ -113,6 +116,7 @@ export function NotebookPage() {
                 <OutingScene className="thumb" mode={o.mode} conditions={o.conditions} startedAt={o.startedAt} />
                 <span className="grow">
                   <strong>{o.placeName ?? OUTING_MODE_LABEL[o.mode]}</strong>
+                  {o.pending && <small className="queued">Por subir</small>}
                   <small>{formatDayShort(o.startedAt)}</small>
                   <small>{people}</small>
                   <small className={n ? 'got' : undefined}>{n === 0 ? 'En blanco' : `${n} ${n === 1 ? 'captura' : 'capturas'}`}</small>

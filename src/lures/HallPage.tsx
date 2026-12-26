@@ -29,7 +29,7 @@ export function HallPage() {
 
   return (
     <div>
-      <BackLink to="/ranking" />
+      <BackLink to="/grupo" />
       <h1>Salón de la fama</h1>
       <p className="muted">Los señuelos que más pescan. Cuentan las capturas con foto, las haga quien las haga.</p>
       {adding ? (

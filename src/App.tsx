@@ -6,11 +6,14 @@ import { JoinPage } from './auth/JoinPage';
 import { LoginPage } from './auth/LoginPage';
 import { CatchPage } from './catches/CatchPage';
 import { RegisterPage } from './catches/RegisterPage';
+import { MapPage } from './map/MapPage';
+import { SyncBar } from './offline/SyncBar';
 import { NotebookPage } from './outings/NotebookPage';
 import { OutingPage } from './outings/OutingPage';
 import { PescadexPage } from './pescadex/PescadexPage';
 import { SpeciesPage } from './pescadex/SpeciesPage';
 import { ProfilePage } from './profile/ProfilePage';
+import { GroupPage } from './group/GroupPage';
 import { HallPage } from './lures/HallPage';
 import { RankingPage } from './ranking/RankingPage';
 import { ErrorText, Loading } from './ui/basics';
@@ -64,6 +67,7 @@ function Shell() {
   return (
     <div className="shell">
       <a className="skip" href="#contenido" onClick={(e) => { e.preventDefault(); main.current?.focus(); }}>Saltar al contenido</a>
+      <SyncBar />
       <main className="content" id="contenido" ref={main} tabIndex={-1}>
         <Outlet />
       </main>
@@ -85,6 +89,8 @@ export function AppRoutes() {
         <Route path="/jornada/:id" element={<OutingPage />} />
         <Route path="/registrar" element={<RegisterPage />} />
         <Route path="/captura/:id" element={<CatchPage />} />
+        <Route path="/grupo" element={<GroupPage />} />
+        <Route path="/mapa" element={<MapPage />} />
         <Route path="/salon" element={<HallPage />} />
         <Route path="/ranking" element={<RankingPage />} />
         <Route path="/perfil" element={<ProfilePage />} />

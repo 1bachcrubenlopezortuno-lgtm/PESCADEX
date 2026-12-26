@@ -107,7 +107,7 @@ export function RegisterPage() {
       const kg = toNumber(weight);
       const weightG = kg ? Math.round(kg * 1000) : undefined;
       const lengthCm = toNumber(length);
-      await createCatch({
+      const saved = await createCatch({
         id: catchId,
         outingId: outing.id,
         speciesId: species.id,
@@ -133,6 +133,7 @@ export function RegisterPage() {
         const why = err instanceof Error ? ` (${err.message})` : '';
         warnings.push(`La captura se guardó, pero no se pudo subir la foto${why}. Añádela desde el detalle de la captura.`);
       }
+      if (saved === 'pendiente') warnings.push('Guardada en el móvil: se subirá sola cuando haya conexión.');
       if (!location && !pastOuting) warnings.push('Sin ubicación: no se pudo obtener el GPS.');
 
       const before: GameCatch[] = myCatches.map(toGameCatch);
