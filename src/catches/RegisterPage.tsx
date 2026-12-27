@@ -16,6 +16,7 @@ import { toLocalInput } from '../ui/format';
 import { MeasureFields, measureInvalid, toGrams, toNumber } from '../ui/MeasureFields';
 import { PhotoInput } from '../ui/PhotoInput';
 import { BaitPicker, NO_BAIT, type Bait } from '../lures/BaitPicker';
+import { CatchSpot } from './CatchSpot';
 import { SpeciesPicker } from './SpeciesPicker';
 import { GearPicker } from '../gear/GearPicker';
 import { inheritedGear, recentGear } from '../gear/rods';
@@ -71,10 +72,13 @@ export function RegisterPage() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const savingRef = useRef(false);
+  const [spot, setSpot] = useState<LatLng | null>(null);
+  const [here, setHere] = useState<LatLng | null>(null);
   const locationRef = useRef<Promise<LatLng | null> | null>(null);
 
   useEffect(() => {
     locationRef.current = targetId ? null : request();
+    void locationRef.current?.then(setHere, () => {});
   }, [request, catchId, targetId]);
 
   function reset() {
@@ -86,6 +90,7 @@ export function RegisterPage() {
     setBait(NO_BAIT);
     setGear(null);
     setNote('');
+    setSpot(null);
     setShareExact(false);
     setResult(null);
     setError(null);
@@ -101,7 +106,7 @@ export function RegisterPage() {
     setError(null);
     try {
       const myOutings = await listOutings({ userId: me });
-      const location = pastOuting ? (target?.exact ?? null) : ((await locationRef.current) ?? null);
+      const location = spot ?? (pastOuting ? (target?.exact ?? null) : ((await locationRef.current) ?? null));
       const outing = target ?? active ?? (await start({ mode: 'otra', companionIds: [], shareExact: false }, location));
       const newOuting = !myOutings.some((o) => o.id === outing.id);
       const caughtAt = pastOuting && caughtAtInput ? new Date(caughtAtInput).toISOString() : new Date().toISOString();
@@ -205,6 +210,14 @@ export function RegisterPage() {
           <input type="datetime-local" value={caughtAtInput} onChange={(e) => setCaughtAtInput(e.target.value)} />
         </label>
       )}
+
+      <CatchSpot
+        key={catchId}
+        value={spot}
+        onChange={setSpot}
+        center={here ?? outingNow?.exact ?? outingNow?.approx}
+        fallback={pastOuting ? 'Si no lo marcas, se usa el sitio de la jornada.' : 'Si no lo marcas, se usa tu ubicación actual.'}
+      />
 
       <details className="more">
         <summary>Nota</summary>

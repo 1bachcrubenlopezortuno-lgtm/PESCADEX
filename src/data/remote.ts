@@ -220,7 +220,7 @@ export async function createCatch(c: NewCatch): Promise<void> {
   }
 }
 
-export type CatchPatch = Pick<NewCatch, 'weightG' | 'lengthCm' | 'bait' | 'gear' | 'lureId' | 'note' | 'shareExact' | 'speciesId'> & { caughtAt?: string };
+export type CatchPatch = Pick<NewCatch, 'weightG' | 'lengthCm' | 'bait' | 'gear' | 'lureId' | 'note' | 'shareExact' | 'speciesId'> & { caughtAt?: string; /** Solo si ha cambiado. */ location?: LatLng };
 
 export async function updateCatch(id: string, c: CatchPatch): Promise<void> {
   const { error } = await supabase
@@ -238,6 +238,11 @@ export async function updateCatch(id: string, c: CatchPatch): Promise<void> {
     })
     .eq('id', id);
   fail(error);
+  if (c.location) await setCatchLocation(id, c.location);
+}
+
+export async function setCatchLocation(id: string, at: LatLng): Promise<void> {
+  fail((await supabase.from('catch_locations').upsert({ catch_id: id, ...at })).error);
 }
 
 /** `photoId` fija la ruta: si se reintenta una subida que ya llegó, no se duplica. */

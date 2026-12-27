@@ -99,6 +99,10 @@ test('lo pendiente se puede corregir y borrar en el móvil', async () => {
   await api.addCatchPhoto('c1', photo);
   await api.updateCatch('c1', { speciesId: 'sargo', shareExact: false, weightG: 500 });
   expect((await pendingItems('u1'))[0]).toMatchObject({ catch: { speciesId: 'sargo', weightG: 500, outingId: 'o1' } });
+  // El punto en el mapa se cambia en el móvil y no se pierde al editar otra cosa.
+  await api.setCatchLocation('c1', { lat: 37, lng: -7 });
+  await api.updateCatch('c1', { speciesId: 'sargo', shareExact: false });
+  expect((await pendingItems('u1'))[0]).toMatchObject({ catch: { location: { lat: 37, lng: -7 } } });
   await api.deleteCatch('c1');
   expect(await pendingItems('u1')).toHaveLength(0);
   expect(remote.deleteCatch).not.toHaveBeenCalled();

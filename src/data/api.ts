@@ -8,7 +8,7 @@ import { isNetworkError, withTimeout } from '../offline/net';
 import { flush } from '../offline/sync';
 import * as remote from './remote';
 import { rememberedProfile } from './session';
-import type { Catch, NewCatch, NewOuting, Outing } from './types';
+import type { LatLng, Catch, NewCatch, NewOuting, Outing } from './types';
 
 export * from './remote';
 
@@ -130,8 +130,14 @@ export async function endOuting(id: string, endedAt: string): Promise<Saved> {
 /** Editar o borrar algo que aún no se ha subido se hace en el propio móvil. */
 export async function updateCatch(id: string, p: remote.CatchPatch): Promise<void> {
   const local = (await pending()).find((i) => i.kind === 'catch' && i.id === id);
-  if (local?.kind === 'catch') return updateItem({ ...local, error: undefined, catch: { ...local.catch, ...p, caughtAt: p.caughtAt ?? local.catch.caughtAt } });
+  if (local?.kind === 'catch') return updateItem({ ...local, error: undefined, catch: { ...local.catch, ...p, caughtAt: p.caughtAt ?? local.catch.caughtAt, location: p.location ?? local.catch.location } });
   return remote.updateCatch(id, p);
+}
+
+export async function setCatchLocation(id: string, at: LatLng): Promise<void> {
+  const local = (await pending()).find((i) => i.kind === 'catch' && i.id === id);
+  if (local?.kind === 'catch') return updateItem({ ...local, error: undefined, catch: { ...local.catch, location: at } });
+  return remote.setCatchLocation(id, at);
 }
 
 export async function updateOuting(id: string, p: remote.OutingPatch): Promise<void> {

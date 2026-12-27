@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { Species } from '../catalog/types';
+import { CatchSpot } from '../catches/CatchSpot';
 import { SpeciesPicker } from '../catches/SpeciesPicker';
 import { OUTING_MODE_LABEL, type LatLng, type NewOuting, type Outing, type OutingMode, type Profile } from '../data/types';
 import { BaitPicker, NO_BAIT, type Bait } from '../lures/BaitPicker';
@@ -23,6 +24,8 @@ export interface PastCatch {
   lureId?: string | null;
   gear?: string;
   photos: File[];
+  /** Si falta, vale el sitio de la jornada. */
+  location: LatLng | null;
 }
 
 interface Row {
@@ -34,6 +37,7 @@ interface Row {
   bait: Bait;
   gear: string;
   files: File[];
+  spot: LatLng | null;
 }
 
 function localDateTime(day: string, time: string): Date {
@@ -54,7 +58,7 @@ const timeOf = (iso: string | null) => {
 };
 
 let nextKey = 0;
-const emptyRow = (): Row => ({ id: crypto.randomUUID(), key: nextKey++, species: null, weight: '', length: '', bait: NO_BAIT, gear: '', files: [] });
+const emptyRow = (): Row => ({ id: crypto.randomUUID(), key: nextKey++, species: null, weight: '', length: '', bait: NO_BAIT, gear: '', files: [], spot: null });
 
 /**
  * Apuntar una jornada que ya pasó (día, horas, sitio, participantes y lo que se pescó),
@@ -129,6 +133,7 @@ export function PastOutingForm({ friends, recentGear, onSave, onCancel, initial 
             lureId: r.bait.lureId,
             gear: r.gear.trim() || inheritedGear(gear) || undefined,
             photos: r.files,
+            location: r.spot,
           };
         }),
       );
@@ -204,6 +209,13 @@ export function PastOutingForm({ friends, recentGear, onSave, onCancel, initial 
           <MeasureFields weight={r.weight} length={r.length} onWeight={(v) => update(r.key, { weight: v })} onLength={(v) => update(r.key, { length: v })} />
           <BaitPicker value={r.bait} onChange={(bait) => update(r.key, { bait })} />
           <GearPicker single value={r.gear} onChange={(v) => update(r.key, { gear: v })} recent={recentGear} hint={inheritedGear(gear) ? 'Si lo dejas vacío, se apunta el de la jornada.' : undefined} />
+          <CatchSpot
+            value={r.spot}
+            onChange={(spot) => update(r.key, { spot })}
+            center={location ?? rows.find((x) => x.spot)?.spot}
+            others={rows.flatMap((x) => (x.key !== r.key && x.spot ? [x.spot] : []))}
+            fallback="Si no lo marcas, se usa el sitio de la jornada."
+          />
           <PhotoInput label="Fotos" multiple files={r.files} onChange={(files) => update(r.key, { files })} />
         </div>
       ))}
