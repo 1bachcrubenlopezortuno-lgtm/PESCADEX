@@ -70,10 +70,9 @@ update auth.users set encrypted_password = crypt('nueva-contraseña', gen_salt('
 
 Solo se publica cuando hay cambios en la rama `main`.
 
-> Si una compilación falla en `npx wrangler preview`, es la de una rama de trabajo, no la de `main`
-> (que usa `npx wrangler deploy`). No afecta a la app publicada; con el paso 5 dejan de salir.
-> Si subes un commit a una rama y luego el mismo a `main`, puede que solo se compile como rama:
-> sube a `main` un commit nuevo.
+> Si un cambio en `main` no se publica y su compilación falla en `npx wrangler preview`, Cloudflare está
+> tratando `main` como rama de trabajo: revisa que **Production branch** sea `main` (paso 3).
+> La rama de producción usa `npx wrangler deploy`.
 
 ### 5. Instalarla en el móvil
 
