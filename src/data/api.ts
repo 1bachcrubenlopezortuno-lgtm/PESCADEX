@@ -10,7 +10,7 @@ import { tideZone, type Tide } from '../outings/conditions';
 import { fetchTide } from '../weather/openMeteo';
 import * as remote from './remote';
 import { rememberedProfile } from './session';
-import type { Catch, NewCatch, NewOuting, Outing } from './types';
+import type { LatLng, Catch, NewCatch, NewOuting, Outing } from './types';
 
 export * from './remote';
 
@@ -129,20 +129,35 @@ export async function endOuting(id: string, endedAt: string): Promise<Saved> {
   return save({ kind: 'end', id, endedAt });
 }
 
-async function tideOfCatch(id: string, caughtAt: string): Promise<Tide | null> {
+async function tideZoneOf(outingId: string, at: LatLng | null): Promise<LatLng | null> {
+  const mode = (await allOutings()).find((o) => o.id === outingId)?.mode;
+  return mode ? tideZone(mode, at) : null;
+}
+
+async function tideOfCatch(id: string, p: remote.CatchPatch): Promise<Tide | null> {
   const c = await getCatch(id);
-  const mode = (await allOutings()).find((o) => o.id === c.outingId)?.mode;
-  const at = mode && tideZone(mode, c.exact ?? c.approx);
-  return at ? withTimeout(fetchTide(at, caughtAt), 8_000) : null;
+  const at = await tideZoneOf(c.outingId, p.location ?? c.exact ?? c.approx);
+  return at ? withTimeout(fetchTide(at, p.caughtAt ?? c.caughtAt), 8_000) : null;
 }
 
 /** Editar o borrar algo que aún no se ha subido se hace en el propio móvil. */
 export async function updateCatch(id: string, p: remote.CatchPatch): Promise<void> {
   const local = (await pending()).find((i) => i.kind === 'catch' && i.id === id);
-  if (local?.kind === 'catch') return updateItem({ ...local, error: undefined, catch: { ...local.catch, ...p, caughtAt: p.caughtAt ?? local.catch.caughtAt } });
-  if (!p.caughtAt) return remote.updateCatch(id, p);
-  // Cambia la hora, cambia la marea. Si no se puede consultar se vacía: mejor nada que la de otra hora.
-  return remote.updateCatch(id, { ...p, tide: await tideOfCatch(id, p.caughtAt).catch(() => null) });
+  if (local?.kind === 'catch') {
+    const location = p.location ?? local.catch.location;
+    const tideAt = p.location ? await tideZoneOf(local.catch.outingId, p.location) : local.catch.tideAt;
+    return updateItem({ ...local, error: undefined, catch: { ...local.catch, ...p, caughtAt: p.caughtAt ?? local.catch.caughtAt, location, tideAt } });
+  }
+  if (!p.caughtAt && !p.location) return remote.updateCatch(id, p);
+  // Otra hora u otro sitio, otra marea. Si no se puede consultar y ha cambiado la hora, se vacía: mejor nada que la de otra hora.
+  const tide = await tideOfCatch(id, p).catch(() => (p.caughtAt ? null : undefined));
+  return remote.updateCatch(id, { ...p, tide });
+}
+
+export async function setCatchLocation(id: string, at: LatLng): Promise<void> {
+  const local = (await pending()).find((i) => i.kind === 'catch' && i.id === id);
+  if (local?.kind === 'catch') return updateItem({ ...local, error: undefined, catch: { ...local.catch, location: at, tideAt: await tideZoneOf(local.catch.outingId, at) } });
+  return remote.setCatchLocation(id, at);
 }
 
 export async function updateOuting(id: string, p: remote.OutingPatch): Promise<void> {

@@ -105,7 +105,8 @@ export function NotebookPage() {
             const photoFailed: PhotoFailed = {};
             for (const f of fish) {
               const id = f.id;
-              await createCatch({ id, outingId: o.id, speciesId: f.speciesId, caughtAt: f.caughtAt, weightG: f.weightG, lengthCm: f.lengthCm, bait: f.bait, lureId: f.lureId, gear: f.gear, shareExact: false, location: o.location, tideAt: tideZone(o.mode, o.location) });
+              const location = f.location ?? o.location;
+              await createCatch({ id, outingId: o.id, speciesId: f.speciesId, caughtAt: f.caughtAt, weightG: f.weightG, lengthCm: f.lengthCm, bait: f.bait, lureId: f.lureId, gear: f.gear, shareExact: false, location, tideAt: tideZone(o.mode, location) });
               // Si la foto falla, la captura queda guardada sin ella y la jornada lo avisa.
               for (const [i, photo] of f.photos.entries()) {
                 const key = `${id}:${i}`;

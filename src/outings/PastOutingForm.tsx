@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { Species } from '../catalog/types';
+import { CatchSpot } from '../catches/CatchSpot';
 import { SpeciesPicker } from '../catches/SpeciesPicker';
 import { OUTING_MODE_LABEL, type LatLng, type NewOuting, type Outing, type OutingMode, type Profile } from '../data/types';
 import { BaitPicker, NO_BAIT, type Bait } from '../lures/BaitPicker';
@@ -29,6 +30,8 @@ export interface PastCatch {
   lureId?: string | null;
   gear?: string;
   photos: File[];
+  /** Si falta, vale el sitio de la jornada. */
+  location: LatLng | null;
 }
 
 interface Row {
@@ -44,6 +47,7 @@ interface Row {
   time: string;
   /** Cuándo se hizo su primera foto, si la foto lo dice. */
   takenAt: Date | null;
+  spot: LatLng | null;
 }
 
 /** Un sitio donde ya ha pescado, con su punto exacto. */
@@ -55,7 +59,7 @@ export interface KnownPlace {
 type When = 'day' | 'from' | 'to';
 
 let nextKey = 0;
-const emptyRow = (): Row => ({ id: crypto.randomUUID(), key: nextKey++, species: null, weight: '', length: '', bait: NO_BAIT, gear: '', files: [], time: '', takenAt: null });
+const emptyRow = (): Row => ({ id: crypto.randomUUID(), key: nextKey++, species: null, weight: '', length: '', bait: NO_BAIT, gear: '', files: [], time: '', takenAt: null, spot: null });
 
 /**
  * Apuntar una jornada que ya pasó (día, horas, sitio, participantes y lo que se pescó),
@@ -153,6 +157,7 @@ export function PastOutingForm({ friends, recentGear, onSave, onCancel, initial,
       gear: a.gear.trim() ? a.gear : b.gear,
       time: a.time || b.time,
       takenAt: a.takenAt ?? b.takenAt,
+      spot: a.spot ?? b.spot,
     };
     setRows((rs) => rs.filter((r) => r.key !== key).map((r) => (r.key === a.key ? joined : r)));
     form.current?.querySelector<HTMLElement>(`[data-row="${a.key}"]`)?.focus();
@@ -209,6 +214,7 @@ export function PastOutingForm({ friends, recentGear, onSave, onCancel, initial,
             lureId: r.bait.lureId,
             gear: r.gear.trim() || inheritedGear(gear) || undefined,
             photos: r.files,
+            location: r.spot,
           };
         }),
       );
@@ -316,6 +322,13 @@ export function PastOutingForm({ friends, recentGear, onSave, onCancel, initial,
           <MeasureFields weight={r.weight} length={r.length} onWeight={(v) => update(r.key, { weight: v })} onLength={(v) => update(r.key, { length: v })} />
           <BaitPicker value={r.bait} onChange={(bait) => update(r.key, { bait })} />
           <GearPicker single value={r.gear} onChange={(v) => update(r.key, { gear: v })} recent={recentGear} hint={inheritedGear(gear) ? 'Si lo dejas vacío, se apunta el de la jornada.' : undefined} />
+          <CatchSpot
+            value={r.spot}
+            onChange={(spot) => update(r.key, { spot })}
+            center={location ?? rows.find((x) => x.spot)?.spot}
+            others={rows.flatMap((x) => (x.key !== r.key && x.spot ? [x.spot] : []))}
+            fallback="Si no lo marcas, se usa el sitio de la jornada."
+          />
         </div>
       ))}
       <button type="button" className="btn secondary block" onClick={() => setRows((rs) => [...rs, emptyRow()])}>Añadir pez</button>

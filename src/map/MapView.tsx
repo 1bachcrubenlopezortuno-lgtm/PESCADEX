@@ -17,7 +17,7 @@ export interface Pin extends LatLng {
 }
 
 /** Mapa con puntos y zonas. `focus` centra uno; la lista de la pantalla es la alternativa accesible. */
-export function MapView({ pins, focus, onOpen }: { pins: Pin[]; focus: string | null; onOpen(href: string): void }) {
+export function MapView({ pins, focus, onOpen, label = 'Mapa de pesca', maxZoom = 11, small = false }: { pins: Pin[]; focus: string | null; onOpen(href: string): void; label?: string; maxZoom?: number; small?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const layer = useRef<L.LayerGroup | null>(null);
@@ -67,8 +67,8 @@ export function MapView({ pins, focus, onOpen }: { pins: Pin[]; focus: string | 
     }
     const been = pins.filter((p) => p.been);
     const frame = been.length ? been : pins;
-    if (frame.length) map.current?.fitBounds(L.latLngBounds(frame.map((p) => [p.lat, p.lng])), { padding: [36, 36], maxZoom: 11, animate: false });
-  }, [pins]);
+    if (frame.length) map.current?.fitBounds(L.latLngBounds(frame.map((p) => [p.lat, p.lng])), { padding: [36, 36], maxZoom, animate: false });
+  }, [pins, maxZoom]);
 
   useEffect(() => {
     const mark = focus ? marks.current.get(focus) : undefined;
@@ -77,5 +77,5 @@ export function MapView({ pins, focus, onOpen }: { pins: Pin[]; focus: string | 
     mark.openPopup();
   }, [focus, pins]);
 
-  return <div ref={box} className="map-box big" role="region" aria-label="Mapa de pesca" />;
+  return <div ref={box} className={`map-box${small ? '' : ' big'}`} role="region" aria-label={label} />;
 }

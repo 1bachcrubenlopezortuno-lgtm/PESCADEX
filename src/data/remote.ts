@@ -221,7 +221,7 @@ export async function createCatch(c: NewCatch): Promise<void> {
   }
 }
 
-export type CatchPatch = Pick<NewCatch, 'weightG' | 'lengthCm' | 'bait' | 'gear' | 'lureId' | 'note' | 'shareExact' | 'speciesId'> & { caughtAt?: string; tide?: Tide | null };
+export type CatchPatch = Pick<NewCatch, 'weightG' | 'lengthCm' | 'bait' | 'gear' | 'lureId' | 'note' | 'shareExact' | 'speciesId'> & { caughtAt?: string; /** Sin definir, no se toca. */ tide?: Tide | null; /** Solo si ha cambiado. */ location?: LatLng };
 
 export async function updateCatch(id: string, c: CatchPatch): Promise<void> {
   const { error } = await supabase
@@ -235,10 +235,16 @@ export async function updateCatch(id: string, c: CatchPatch): Promise<void> {
       lure_id: c.lureId ?? null,
       note: c.note?.trim() || null,
       share_exact: c.shareExact,
-      ...(c.caughtAt ? { caught_at: c.caughtAt, tide: c.tide ?? null } : {}),
+      ...(c.caughtAt ? { caught_at: c.caughtAt } : {}),
+      ...(c.tide !== undefined ? { tide: c.tide } : {}),
     })
     .eq('id', id);
   fail(error);
+  if (c.location) await setCatchLocation(id, c.location);
+}
+
+export async function setCatchLocation(id: string, at: LatLng): Promise<void> {
+  fail((await supabase.from('catch_locations').upsert({ catch_id: id, ...at })).error);
 }
 
 /** `photoId` fija la ruta: si se reintenta una subida que ya llegó, no se duplica. */

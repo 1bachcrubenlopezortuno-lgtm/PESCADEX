@@ -393,3 +393,5 @@ a.chip { text-decoration: none; }
 .legend li { display: flex; align-items: center; gap: 8px; }
 .dot { width: 16px; height: 16px; border-radius: 50%; background: #ff7f50; }
 .dot.been { background: #dff55e; }
+.dot.theirs { background: #7cc8ff; }
+.dot.place { background: #fff; }

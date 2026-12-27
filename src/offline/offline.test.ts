@@ -99,6 +99,10 @@ test('lo pendiente se puede corregir y borrar en el móvil', async () => {
   await api.addCatchPhoto('c1', photo);
   await api.updateCatch('c1', { speciesId: 'sargo', shareExact: false, weightG: 500 });
   expect((await pendingItems('u1'))[0]).toMatchObject({ catch: { speciesId: 'sargo', weightG: 500, outingId: 'o1' } });
+  // El punto en el mapa se cambia en el móvil y no se pierde al editar otra cosa.
+  await api.setCatchLocation('c1', { lat: 37, lng: -7 });
+  await api.updateCatch('c1', { speciesId: 'sargo', shareExact: false });
+  expect((await pendingItems('u1'))[0]).toMatchObject({ catch: { location: { lat: 37, lng: -7 } } });
   await api.deleteCatch('c1');
   expect(await pendingItems('u1')).toHaveLength(0);
   expect(remote.deleteCatch).not.toHaveBeenCalled();
@@ -154,6 +158,14 @@ describe('la marea de cada captura', () => {
     expect(remote.updateCatch).toHaveBeenLastCalledWith('x', expect.objectContaining({ tide: 'bajando' }));
     await api.updateCatch('x', { ...patch, caughtAt: '2026-11-22T16:00:00Z' });
     expect(remote.updateCatch).toHaveBeenLastCalledWith('x', expect.objectContaining({ tide: null }));
+    // Al mover solo el punto, un fallo no borra la marea que ya había.
+    vi.mocked(fetchTide).mockResolvedValueOnce('pleamar').mockRejectedValueOnce(new Error('timeout'));
+    const moved = { lat: 37, lng: -7 };
+    await api.updateCatch('x', { ...patch, location: moved });
+    expect(fetchTide).toHaveBeenLastCalledWith(moved, fish.caughtAt);
+    expect(remote.updateCatch).toHaveBeenLastCalledWith('x', expect.objectContaining({ tide: 'pleamar' }));
+    await api.updateCatch('x', { ...patch, location: moved });
+    expect(vi.mocked(remote.updateCatch).mock.lastCall![1].tide).toBeUndefined();
     await api.updateCatch('x', patch);
     expect(remote.updateCatch).toHaveBeenLastCalledWith('x', patch);
   });

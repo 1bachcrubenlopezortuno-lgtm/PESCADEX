@@ -8,6 +8,8 @@ import { GearPicker } from '../gear/GearPicker';
 import { ErrorText } from '../ui/basics';
 import { toLocalInput } from '../ui/format';
 import { MeasureFields, measureInvalid, toGrams, toNumber } from '../ui/MeasureFields';
+import { CatchSpot } from './CatchSpot';
+import { samePoint } from '../ui/point';
 import { SpeciesPicker } from './SpeciesPicker';
 
 export function EditCatchForm({ value: c, onSaved, onCancel }: { value: Catch; onSaved(): void; onCancel(): void }) {
@@ -19,6 +21,7 @@ export function EditCatchForm({ value: c, onSaved, onCancel }: { value: Catch; o
   const [note, setNote] = useState(c.note ?? '');
   const [shareExact, setShareExact] = useState(c.shareExact);
   const [when, setWhen] = useState(() => toLocalInput(c.caughtAt));
+  const [spot, setSpot] = useState(c.exact);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -34,7 +37,7 @@ export function EditCatchForm({ value: c, onSaved, onCancel }: { value: Catch; o
     setBusy(true);
     setError(null);
     try {
-      await updateCatch(c.id, { speciesId: species.id, weightG: toGrams(weight), lengthCm: toNumber(length), bait: bait.text, lureId: bait.lureId, gear, note, shareExact, caughtAt: when === toLocalInput(c.caughtAt) ? undefined : at.toISOString() });
+      await updateCatch(c.id, { speciesId: species.id, weightG: toGrams(weight), lengthCm: toNumber(length), bait: bait.text, lureId: bait.lureId, gear, note, shareExact, caughtAt: when === toLocalInput(c.caughtAt) ? undefined : at.toISOString(), location: spot && !samePoint(spot, c.exact) ? spot : undefined });
       onSaved();
     } catch {
       setError('No se pudieron guardar los cambios. Revisa la conexión e inténtalo de nuevo.');
@@ -51,6 +54,7 @@ export function EditCatchForm({ value: c, onSaved, onCancel }: { value: Catch; o
         Día y hora
         <input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} />
       </label>
+      <CatchSpot value={spot} onChange={setSpot} center={c.exact ?? c.approx} />
       <BaitPicker value={bait} onChange={setBait} />
       <GearPicker single value={gear} onChange={setGear} />
       <label className="field">

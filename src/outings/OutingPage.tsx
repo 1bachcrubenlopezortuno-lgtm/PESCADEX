@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
 import { SPECIES_BY_ID } from '../catalog/catalog';
-import { deleteOuting, getOuting, listLures, listProfiles, updateOuting } from '../data/api';
+import { deleteOuting, getOuting, setCatchLocation, listLures, listProfiles, updateOuting } from '../data/api';
 import { Avatar } from '../ui/Avatar';
 import { moonLabel } from '../weather/moon';
 import { conditionLabels } from './conditions';
+import { OutingMap } from './OutingMap';
 import { OutingScene } from './OutingScene';
 import { PastOutingForm } from './PastOutingForm';
 import { OUTING_MODE_LABEL, type Catch, type Lure, type Outing, type Profile } from '../data/types';
@@ -15,6 +16,7 @@ import { DangerAction } from '../ui/DangerAction';
 import { Icon } from '../ui/icons';
 import { formatDay, formatTime, formatWeight } from '../ui/format';
 import { PhotoTile } from '../ui/Photos';
+import { samePoint } from '../ui/point';
 import { LocationLine } from '../ui/LocationLine';
 
 /** Fotos que no se pudieron subir al apuntar la jornada, por captura. */
@@ -114,6 +116,10 @@ export function OutingPage() {
               companionIds: o.companionIds,
               location: o.location,
             });
+            // Los peces sin punto propio siguen al sitio de la jornada.
+            if (o.location && outing.exact && !samePoint(o.location, outing.exact)) {
+              for (const c of catches) if (c.userId === me && samePoint(c.exact, outing.exact)) await setCatchLocation(c.id, o.location);
+            }
             setEditing(false);
             setReloadKey((k) => k + 1);
           }}
@@ -177,6 +183,7 @@ export function OutingPage() {
 
           <h2>Dónde</h2>
           <p><LocationLine exact={outing.exact} approx={outing.approx} /></p>
+          <OutingMap outing={outing} catches={catches} me={me} profiles={profiles} />
         </>
       )}
 
