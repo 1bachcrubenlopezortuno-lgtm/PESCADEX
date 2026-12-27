@@ -46,8 +46,21 @@ test('una jornada de hace 20 h sin terminar ya no está en curso', async () => {
   expect(screen.queryByText('Jornada en curso')).toBeNull();
 });
 
-test('un compañero etiquetado ve la jornada como en curso', async () => {
-  backend.outings = [makeOuting({ ownerId: 'u2', companionIds: ['u1'] })];
+test('la jornada de otro no sale en tu cuaderno, sino en Etiquetado', async () => {
+  backend.outings = [
+    makeOuting({ ownerId: 'u2', companionIds: ['u1'], placeName: 'La de Pepe' }),
+    makeOuting({ placeName: 'La mía', endedAt: new Date().toISOString() }),
+    makeOuting({ ownerId: 'u2', placeName: 'Pepe solo', endedAt: new Date().toISOString() }),
+  ];
   renderApp('/cuaderno');
-  expect(await screen.findByText('Jornada en curso')).toBeInTheDocument();
+  expect(await screen.findByText('La mía')).toBeInTheDocument();
+  expect(screen.queryByText('La de Pepe')).toBeNull();
+  expect(screen.queryByText('Jornada en curso')).toBeNull();
+  // La de otro no te impide empezar la tuya.
+  expect(await screen.findByRole('button', { name: 'Empezar jornada' })).toBeInTheDocument();
+
+  await userEvent.click(screen.getByRole('button', { name: 'Etiquetado' }));
+  expect(screen.getByText('La de Pepe')).toBeInTheDocument();
+  expect(screen.queryByText('La mía')).toBeNull();
+  expect(screen.queryByText('Pepe solo')).toBeNull();
 });

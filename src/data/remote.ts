@@ -220,7 +220,7 @@ export async function createCatch(c: NewCatch): Promise<void> {
   }
 }
 
-export type CatchPatch = Pick<NewCatch, 'weightG' | 'lengthCm' | 'bait' | 'gear' | 'lureId' | 'note' | 'shareExact' | 'speciesId'>;
+export type CatchPatch = Pick<NewCatch, 'weightG' | 'lengthCm' | 'bait' | 'gear' | 'lureId' | 'note' | 'shareExact' | 'speciesId'> & { caughtAt?: string };
 
 export async function updateCatch(id: string, c: CatchPatch): Promise<void> {
   const { error } = await supabase
@@ -234,6 +234,7 @@ export async function updateCatch(id: string, c: CatchPatch): Promise<void> {
       lure_id: c.lureId ?? null,
       note: c.note?.trim() || null,
       share_exact: c.shareExact,
+      ...(c.caughtAt ? { caught_at: c.caughtAt } : {}),
     })
     .eq('id', id);
   fail(error);
@@ -247,6 +248,12 @@ export async function addCatchPhoto(catchId: string, photo: Blob, photoId: strin
   if (error && !/exists|duplicate/i.test(error.message)) fail(error);
   const { error: e2 } = await supabase.from('catch_photos').upsert({ id: photoId, catch_id: catchId, path }, { onConflict: 'id', ignoreDuplicates: true });
   fail(e2);
+}
+
+/** Quita una foto propia de una captura. `path` es el de `Catch.photoPaths`. */
+export async function deleteCatchPhoto(catchId: string, path: string): Promise<void> {
+  fail((await supabase.from('catch_photos').delete().eq('catch_id', catchId).eq('path', path)).error);
+  await supabase.storage.from(PHOTO_BUCKET).remove([path]).catch(() => {});
 }
 
 const CATCH_SELECT = '*, catch_photos(path, created_at), catch_locations(lat, lng)';

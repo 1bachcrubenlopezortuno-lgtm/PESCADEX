@@ -12,6 +12,7 @@ import { useActiveOuting } from '../outings/useActiveOuting';
 import { useMyCatches } from '../pescadex/useMyCatches';
 import { SPECIES_BY_ID, capturable } from '../catalog/catalog';
 import { ErrorText, usePageTitle } from '../ui/basics';
+import { toLocalInput } from '../ui/format';
 import { MeasureFields, measureInvalid, toNumber } from '../ui/MeasureFields';
 import { PhotoInput } from '../ui/PhotoInput';
 import { BaitPicker, NO_BAIT, type Bait } from '../lures/BaitPicker';
@@ -26,17 +27,11 @@ interface Result {
   warnings: string[];
 }
 
-/** 'YYYY-MM-DDTHH:mm' en hora local, para <input type="datetime-local">. */
-function toLocalInput(iso: string): string {
-  const d = new Date(iso);
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
-
 export function RegisterPage() {
   const { profile } = useAuth();
   const me = profile!.id;
-  const { active, start } = useActiveOuting();
+  const { active: own, tagged, start } = useActiveOuting();
+  const active = own ?? tagged;
   const { catches: myCatches, reload } = useMyCatches(me);
   const { request } = useGeolocation();
   const [params] = useSearchParams();
@@ -55,7 +50,7 @@ export function RegisterPage() {
       .catch(() => setError('No se encontró la jornada.'));
   }, [targetId]);
   // Captura en una jornada que no es la que está en curso: no se usa el GPS de ahora.
-  const pastOuting = target !== null && !(active && active.id === target.id);
+  const pastOuting = target !== null && target.id !== own?.id && target.id !== tagged?.id;
 
   const [catchId, setCatchId] = useState(() => crypto.randomUUID());
   const [files, setFiles] = useState<File[]>([]);
@@ -195,7 +190,7 @@ export function RegisterPage() {
         {target
           ? `Se añadirá a la jornada del ${new Date(target.startedAt).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}.`
           : active
-            ? 'Se añadirá a tu jornada en curso.'
+            ? own ? 'Se añadirá a tu jornada en curso.' : 'Se añadirá a la jornada en curso en la que estás etiquetado.'
             : 'Se creará una jornada nueva para esta captura.'}
       </p>
 

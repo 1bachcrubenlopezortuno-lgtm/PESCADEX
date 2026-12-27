@@ -25,6 +25,8 @@ export function useActiveOuting() {
   const { profile } = useAuth();
   const { request } = useGeolocation();
   const [active, setActive] = useState<Outing | null>(null);
+  /** En curso, pero de otra persona que te ha etiquetado. */
+  const [tagged, setTagged] = useState<Outing | null>(null);
   const [loading, setLoading] = useState(true);
   const userId = profile!.id;
 
@@ -32,7 +34,8 @@ export function useActiveOuting() {
     setLoading(true);
     try {
       const mine = await listOutings({ userId });
-      setActive(mine.find((o) => isActive(o)) ?? null);
+      setActive(mine.find((o) => o.ownerId === userId && isActive(o)) ?? null);
+      setTagged(mine.find((o) => o.ownerId !== userId && isActive(o)) ?? null);
     } finally {
       setLoading(false);
     }
@@ -74,5 +77,5 @@ export function useActiveOuting() {
     setActive(null);
   }, [active]);
 
-  return { active, loading, start, end, reload };
+  return { active, tagged, loading, start, end, reload };
 }

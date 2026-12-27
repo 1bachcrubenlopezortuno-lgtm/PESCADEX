@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
 import { SPECIES_BY_ID } from '../catalog/catalog';
-import { addCatchPhoto, deleteCatch, getCatch, listProfiles } from '../data/api';
+import { addCatchPhoto, deleteCatch, deleteCatchPhoto, getCatch, listProfiles } from '../data/api';
 import { BackLink, ErrorText, Loading, RarityTag, usePageTitle } from '../ui/basics';
 import { DangerAction } from '../ui/DangerAction';
 import { Icon } from '../ui/icons';
@@ -20,7 +20,8 @@ export function CatchPage() {
   const [c, setC] = useState<Catch | null>(null);
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [editing, setEditing] = useState(false);
+  const [params] = useSearchParams();
+  const [editing, setEditing] = useState(params.has('editar'));
   const [uploading, setUploading] = useState(false);
   const navigate = useNavigate();
 
@@ -58,7 +59,10 @@ export function CatchPage() {
   return (
     <div>
       <BackLink to={`/jornada/${c.outingId}`} />
-      <h1>{s?.commonName ?? c.speciesId}</h1>
+      <div className="title-row">
+        <h1>{s?.commonName ?? c.speciesId}</h1>
+        {mine && !editing && <button type="button" className="chip" aria-label="Editar captura" onClick={() => setEditing(true)}><Icon name="editar" size={20} />Editar</button>}
+      </div>
       {s && <p className="tags"><RarityTag rarity={s.rarity} /></p>}
       {photos.length > 0 && (
         <div className="photos">
@@ -67,6 +71,22 @@ export function CatchPage() {
       )}
       {c.photoUrls.length === 0 && (
         <p className="notice"><strong>Sin foto</strong>, así que no da XP ni desbloquea la especie.</p>
+      )}
+      {mine && editing && c.photoPaths.some(Boolean) && (
+        <ul className="rows gear-list" aria-label="Fotos de la captura">
+          {c.photoPaths.map((path, i) => path && (
+            <li key={path} className="lure-row">
+              {c.photoUrls[i] && <img className="row-photo" src={c.photoUrls[i]} alt="" />}
+              <span className="grow">Foto {i + 1}</span>
+              <DangerAction
+                quiet
+                label={`Eliminar foto ${i + 1}`}
+                message={c.photoPaths.length === 1 ? 'Es la única foto: sin ella la captura no da XP ni desbloquea la especie.' : 'Se borrará esta foto. No se puede deshacer.'}
+                onConfirm={async () => { await deleteCatchPhoto(c.id, path); load(); }}
+              />
+            </li>
+          ))}
+        </ul>
       )}
       {mine && (
         <div className="photo-input">
@@ -78,8 +98,8 @@ export function CatchPage() {
         </div>
       )}
       {error && <ErrorText>{error}</ErrorText>}
-      {editing && <EditCatchForm value={c} onCancel={() => setEditing(false)} onSaved={() => { setEditing(false); load(); }} />}
-      {!editing && <dl className="facts">
+      {mine && editing && <EditCatchForm value={c} onCancel={() => setEditing(false)} onSaved={() => { setEditing(false); load(); }} />}
+      {!(mine && editing) && <dl className="facts">
         <div><dt>Pescador</dt><dd><Link className="inline-link" to={`/perfil/${c.userId}`}>{author}</Link></dd></div>
         <div><dt>Fecha</dt><dd>{formatDateTime(c.caughtAt)}</dd></div>
         {c.weightG != null && <div><dt>Peso</dt><dd>{formatWeight(c.weightG)}</dd></div>}
@@ -96,7 +116,6 @@ export function CatchPage() {
       </p>
       {mine && (
         <div className="danger-zone">
-          {!editing && <button className="btn secondary block" onClick={() => setEditing(true)}>Editar captura</button>}
           <DangerAction
             label="Eliminar captura"
             message="Se borrará esta captura y sus fotos. No se puede deshacer."

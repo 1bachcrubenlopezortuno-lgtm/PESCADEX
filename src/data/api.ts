@@ -130,7 +130,7 @@ export async function endOuting(id: string, endedAt: string): Promise<Saved> {
 /** Editar o borrar algo que aún no se ha subido se hace en el propio móvil. */
 export async function updateCatch(id: string, p: remote.CatchPatch): Promise<void> {
   const local = (await pending()).find((i) => i.kind === 'catch' && i.id === id);
-  if (local?.kind === 'catch') return updateItem({ ...local, error: undefined, catch: { ...local.catch, ...p } });
+  if (local?.kind === 'catch') return updateItem({ ...local, error: undefined, catch: { ...local.catch, ...p, caughtAt: p.caughtAt ?? local.catch.caughtAt } });
   return remote.updateCatch(id, p);
 }
 

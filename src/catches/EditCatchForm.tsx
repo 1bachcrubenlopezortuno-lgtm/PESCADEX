@@ -6,6 +6,7 @@ import type { Catch } from '../data/types';
 import { BaitPicker } from '../lures/BaitPicker';
 import { GearPicker } from '../gear/GearPicker';
 import { ErrorText } from '../ui/basics';
+import { toLocalInput } from '../ui/format';
 import { MeasureFields, measureInvalid, toNumber } from '../ui/MeasureFields';
 import { SpeciesPicker } from './SpeciesPicker';
 
@@ -17,6 +18,7 @@ export function EditCatchForm({ value: c, onSaved, onCancel }: { value: Catch; o
   const [gear, setGear] = useState(c.gear ?? '');
   const [note, setNote] = useState(c.note ?? '');
   const [shareExact, setShareExact] = useState(c.shareExact);
+  const [when, setWhen] = useState(() => toLocalInput(c.caughtAt));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -26,11 +28,14 @@ export function EditCatchForm({ value: c, onSaved, onCancel }: { value: Catch; o
     e.preventDefault();
     if (!species) return setError('Elige la especie.');
     if (measureInvalid(weight) || measureInvalid(length)) return setError('Revisa el peso y la medida: tienen que ser números.');
+    if (!when) return setError('Indica el día y la hora.');
+    const at = new Date(when);
+    if (at > new Date()) return setError('Esa fecha todavía no ha llegado.');
     setBusy(true);
     setError(null);
     const kg = toNumber(weight);
     try {
-      await updateCatch(c.id, { speciesId: species.id, weightG: kg ? Math.round(kg * 1000) : undefined, lengthCm: toNumber(length), bait: bait.text, lureId: bait.lureId, gear, note, shareExact });
+      await updateCatch(c.id, { speciesId: species.id, weightG: kg ? Math.round(kg * 1000) : undefined, lengthCm: toNumber(length), bait: bait.text, lureId: bait.lureId, gear, note, shareExact, caughtAt: when === toLocalInput(c.caughtAt) ? undefined : at.toISOString() });
       onSaved();
     } catch {
       setError('No se pudieron guardar los cambios. Revisa la conexión e inténtalo de nuevo.');
@@ -43,6 +48,10 @@ export function EditCatchForm({ value: c, onSaved, onCancel }: { value: Catch; o
       <h2 ref={heading} tabIndex={-1}>Editar captura</h2>
       <SpeciesPicker value={species} onChange={setSpecies} />
       <MeasureFields weight={weight} length={length} onWeight={setWeight} onLength={setLength} />
+      <label className="field">
+        Día y hora
+        <input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} />
+      </label>
       <BaitPicker value={bait} onChange={setBait} />
       <GearPicker single value={gear} onChange={setGear} />
       <label className="field">

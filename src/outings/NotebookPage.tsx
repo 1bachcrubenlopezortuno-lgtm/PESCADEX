@@ -12,7 +12,14 @@ import { Icon } from '../ui/icons';
 import { OutingScene } from './OutingScene';
 import { PastOutingForm } from './PastOutingForm';
 import { StartOutingForm } from './StartOutingForm';
-import { useActiveOuting } from './useActiveOuting';
+import { isActive, useActiveOuting } from './useActiveOuting';
+
+type Tab = 'mias' | 'etiquetado' | 'grupo';
+const EMPTY: Record<Tab, string> = {
+  mias: 'Todavía no hay jornadas. Empieza una cuando salgas a pescar o apunta una pasada.',
+  etiquetado: 'Aquí salen las jornadas de otros en las que te han etiquetado. De momento no hay ninguna.',
+  grupo: 'El grupo todavía no tiene jornadas.',
+};
 
 export function NotebookPage() {
   const { profile } = useAuth();
@@ -20,7 +27,7 @@ export function NotebookPage() {
   const { active, loading: loadingActive, start, end } = useActiveOuting();
   usePageTitle('Cuaderno');
   const [loaded, setLoaded] = useState(false);
-  const [tab, setTab] = useState<'mias' | 'grupo'>('mias');
+  const [tab, setTab] = useState<Tab>('mias');
   const [outings, setOutings] = useState<Outing[]>([]);
   const [catches, setCatches] = useState<Catch[]>([]);
   const [profiles, setProfiles] = useState<Profile[]>([]);
@@ -42,7 +49,7 @@ export function NotebookPage() {
 
   const names = useMemo(() => new Map(profiles.map((p) => [p.id, p.displayName])), [profiles]);
   const gears = useMemo(() => recentGear([...outings.filter((o) => o.ownerId === me), ...catches.filter((c) => c.userId === me)]), [outings, catches, me]);
-  const shown = tab === 'mias' ? outings.filter((o) => o.ownerId === me || o.companionIds.includes(me)) : outings;
+  const shown = tab === 'grupo' ? outings : outings.filter((o) => (tab === 'mias' ? o.ownerId === me : o.ownerId !== me && o.companionIds.includes(me)));
 
   return (
     <div>
@@ -58,17 +65,15 @@ export function NotebookPage() {
           <Link className="btn block" to="/registrar">Registrar captura</Link>
           <div className="row">
             <Link className="btn secondary" to={`/jornada/${active.id}`}>Ver jornada</Link>
-            {active.ownerId === me && (
-              <button
-                className="btn secondary"
-                onClick={() => {
-                  setError(null);
-                  end().catch(() => setError('No se pudo terminar la jornada. Inténtalo de nuevo.'));
-                }}
-              >
-                Terminar jornada
-              </button>
-            )}
+            <button
+              className="btn secondary"
+              onClick={() => {
+                setError(null);
+                end().catch(() => setError('No se pudo terminar la jornada. Inténtalo de nuevo.'));
+              }}
+            >
+              Terminar jornada
+            </button>
           </div>
         </div>
       ) : form === 'start' ? (
@@ -109,7 +114,7 @@ export function NotebookPage() {
         </div>
       )}
 
-      <Segmented<'mias' | 'grupo'> label="Ver jornadas" options={[{ id: 'mias', label: 'Mías' }, { id: 'grupo', label: 'Grupo' }]} value={tab} onChange={setTab} />
+      <Segmented<Tab> label="Ver jornadas" options={[{ id: 'mias', label: 'Mías' }, { id: 'etiquetado', label: 'Etiquetado' }, { id: 'grupo', label: 'Grupo' }]} value={tab} onChange={setTab} />
       {error && <ErrorText>{error}</ErrorText>}
       {!loaded && <Loading what="Cargando las jornadas…" />}
       <ul className="rows">
@@ -123,7 +128,7 @@ export function NotebookPage() {
                 <span className="grow">
                   <strong>{o.placeName ?? OUTING_MODE_LABEL[o.mode]}</strong>
                   {o.pending && <small className="queued">Por subir</small>}
-                  <small>{formatDayShort(o.startedAt)}</small>
+                  <small>{formatDayShort(o.startedAt)}{isActive(o) && ', en curso'}</small>
                   <small>{people}</small>
                   <small className={n ? 'got' : undefined}>{n === 0 ? 'En blanco' : `${n} ${n === 1 ? 'captura' : 'capturas'}`}</small>
                 </span>
@@ -133,7 +138,7 @@ export function NotebookPage() {
           );
         })}
       </ul>
-      {loaded && !error && shown.length === 0 && <p className="empty">Todavía no hay jornadas. Empieza una cuando salgas a pescar o apunta una pasada.</p>}
+      {loaded && !error && shown.length === 0 && <p className="empty">{EMPTY[tab]}</p>}
     </div>
   );
 }

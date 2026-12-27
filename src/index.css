@@ -374,3 +374,4 @@ a.chip { text-decoration: none; }
 .lure-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .lure-row small { display: block; color: var(--muted); }
 .link-btn.plain { color: var(--lime); }
+.catch-edit { margin-top: 8px; }

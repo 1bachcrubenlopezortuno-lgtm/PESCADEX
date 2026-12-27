@@ -71,6 +71,7 @@ export function OutingPage() {
               {[OUTING_MODE_LABEL[outing.mode], ...conditionLabels(outing.conditions), moonLabel(outing.startedAt)].map((t) => <li key={t} className="tag">{t}</li>)}
             </ul>
           </header>
+          {!isOwner && isParticipant && <p className="notice">Jornada de {name(outing.ownerId)}. Estás etiquetado.</p>}
           {outing.pending && <p className="notice">Guardada en el móvil. Se subirá sola cuando haya conexión.</p>}
           {catches.filter((c) => photoFailed[c.id] && !c.photoUrls.length).map((c) => (
             <div key={c.id} className="notice" role="alert">
@@ -114,6 +115,7 @@ export function OutingPage() {
           }}
         />
       )}
+      {editing && catches.length > 0 && <p className="hint">Aquí se cambia la jornada. Para cambiar un pez, vuelve a ella y pulsa «Editar» debajo de su foto.</p>}
       {!editing && (
         <>
           <h2>{catches.length === 0 ? 'Capturas' : catches.length === 1 ? '1 captura' : `${catches.length} capturas`}</h2>
@@ -136,6 +138,7 @@ export function OutingPage() {
                     <strong>{speciesName(c)}</strong>
                     <small>{[c.weightG && formatWeight(c.weightG), c.userId === me ? 'Tú' : name(c.userId)].filter(Boolean).join(', ')}</small>
                   </Link>
+                  {c.userId === me && <Link className="chip catch-edit" to={`/captura/${c.id}?editar`} aria-label={`Editar ${speciesName(c)}`}><Icon name="editar" size={18} />Editar</Link>}
                 </li>
               );
             })}

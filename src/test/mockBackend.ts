@@ -121,6 +121,7 @@ export async function apiMock() {
       return lure;
     }),
     deleteLure: vi.fn(async () => {}),
+    deleteCatchPhoto: vi.fn(async () => {}),
     updateCatch: vi.fn(async () => {}),
     deleteOuting: vi.fn(async () => {}),
     updateOuting: vi.fn(async () => {}),

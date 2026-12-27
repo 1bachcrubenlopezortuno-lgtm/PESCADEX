@@ -54,3 +54,10 @@ export function timeAgo(iso: string, now = Date.now()): string {
   if (min > -60 * 24 * 7) return rtf.format(Math.round(min / 1440), 'day');
   return new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
 }
+
+/** 'YYYY-MM-DDTHH:mm' en hora local, para <input type="datetime-local">. */
+export function toLocalInput(iso: string): string {
+  const d = new Date(iso);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
