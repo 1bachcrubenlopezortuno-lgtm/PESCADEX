@@ -42,6 +42,9 @@ export function ProfilePage() {
     : [];
   usePageTitle(own ? 'Tu perfil' : (person?.displayName ?? 'Perfil'));
   const game = useMemo(() => catches.map(toGameCatch), [catches]);
+  // Las jornadas en las que le etiquetan dan XP, pero no son de su cuaderno.
+  const ownOutings = outings.filter((o) => o.ownerId === id).length;
+  const tagged = outings.length - ownOutings;
   const xp = totalXp(game, outings.length);
   const lvl = levelInfo(xp);
   const progress = pescadexProgress(unlockedSpeciesIds(game));
@@ -121,7 +124,7 @@ export function ProfilePage() {
       <dl className="stats">
         <div><dt>Especies</dt><dd>{progress.unlocked}<small>{` de ${progress.total}`}</small></dd></div>
         <div><dt>Capturas</dt><dd>{catches.length}</dd></div>
-        <div><dt>Jornadas</dt><dd>{outings.length}</dd></div>
+        <div><dt>Jornadas</dt><dd>{ownOutings}{tagged > 0 && <small> y {tagged} etiquetado</small>}</dd></div>
       </dl>
 
       {own && !choosing && !editing && (

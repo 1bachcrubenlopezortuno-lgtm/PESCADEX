@@ -10,7 +10,7 @@ import { GearPicker } from '../gear/GearPicker';
 import { inheritedGear } from '../gear/rods';
 import { ErrorText } from '../ui/basics';
 import { MapPicker } from '../ui/MapPicker';
-import { MeasureFields, measureInvalid, toNumber } from '../ui/MeasureFields';
+import { MeasureFields, measureInvalid, toGrams, toNumber } from '../ui/MeasureFields';
 import { PhotoInput } from '../ui/PhotoInput';
 
 export interface PastCatch {
@@ -22,7 +22,7 @@ export interface PastCatch {
   bait?: string;
   lureId?: string | null;
   gear?: string;
-  photo?: File;
+  photos: File[];
 }
 
 interface Row {
@@ -120,16 +120,15 @@ export function PastOutingForm({ friends, recentGear, onSave, onCancel, initial 
           gear: gear.trim() || undefined,
         },
         rows.map((r) => {
-          const kg = toNumber(r.weight);
           return {
             id: r.id,
             speciesId: r.species!.id,
-            weightG: kg ? Math.round(kg * 1000) : undefined,
+            weightG: toGrams(r.weight),
             lengthCm: toNumber(r.length),
             bait: r.bait.text.trim() || undefined,
             lureId: r.bait.lureId,
             gear: r.gear.trim() || inheritedGear(gear) || undefined,
-            photo: r.files[0],
+            photos: r.files,
           };
         }),
       );
@@ -205,7 +204,7 @@ export function PastOutingForm({ friends, recentGear, onSave, onCancel, initial 
           <MeasureFields weight={r.weight} length={r.length} onWeight={(v) => update(r.key, { weight: v })} onLength={(v) => update(r.key, { length: v })} />
           <BaitPicker value={r.bait} onChange={(bait) => update(r.key, { bait })} />
           <GearPicker single value={r.gear} onChange={(v) => update(r.key, { gear: v })} recent={recentGear} hint={inheritedGear(gear) ? 'Si lo dejas vacío, se apunta el de la jornada.' : undefined} />
-          <PhotoInput label="Foto" files={r.files} onChange={(files) => update(r.key, { files })} />
+          <PhotoInput label="Fotos" multiple files={r.files} onChange={(files) => update(r.key, { files })} />
         </div>
       ))}
       <button type="button" className="btn secondary block" onClick={() => setRows((rs) => [...rs, emptyRow()])}>Añadir pez</button>

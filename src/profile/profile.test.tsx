@@ -25,6 +25,7 @@ test('perfil propio: nivel, XP y Pescadex', async () => {
   expect(await screen.findByText('Nivel 1, Grumete')).toBeInTheDocument();
   expect(await screen.findByText(/85\/100 XP/)).toBeInTheDocument();
   expect(screen.getByText(`de ${total}`, { exact: false }).parentElement).toHaveTextContent(`1 de ${total}`);
+  expect(screen.getByText('Jornadas').parentElement).toHaveTextContent('1 y 1 etiquetado');
   expect(screen.getByRole('button', { name: 'Cerrar sesión' })).toBeInTheDocument();
 });
 

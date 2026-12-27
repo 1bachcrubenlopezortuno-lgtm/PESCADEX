@@ -9,6 +9,7 @@ import { OutingScene } from '../outings/OutingScene';
 import { Avatar } from '../ui/Avatar';
 import { ErrorText, Loading, RarityTag, usePageTitle } from '../ui/basics';
 import { formatWeight, timeAgo } from '../ui/format';
+import { PhotoTile } from '../ui/Photos';
 import { Icon } from '../ui/icons';
 import { buildFeed } from './feed';
 import { ReactionBar } from './ReactionBar';
@@ -67,7 +68,7 @@ export function GroupPage() {
           const c = item.catch;
           const s = SPECIES_BY_ID[c.speciesId];
           const p = person(c.userId);
-          const photo = c.photoUrls.find(Boolean);
+          const photos = c.photoUrls.filter(Boolean);
           const n = data!.comments.filter((x) => x.catchId === c.id).length;
           return (
             <li key={c.id} data-testid="feed-item" className="feed-item">
@@ -79,7 +80,7 @@ export function GroupPage() {
                 </p>
               </div>
               <Link className="feed-body" to={`/captura/${c.id}`}>
-                {photo && <img src={photo} alt="" loading="lazy" />}
+                {photos.length > 0 && <PhotoTile urls={photos} />}
                 <span className="feed-title">
                   <strong>{s?.commonName ?? c.speciesId}</strong>
                   {c.weightG && <span>{formatWeight(c.weightG)}</span>}

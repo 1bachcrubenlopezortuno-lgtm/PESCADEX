@@ -57,8 +57,8 @@ test('las capturas se añaden con sugerencias de la Pescadex y se guardan en la 
   await userEvent.type(within(row).getByLabelText('Buscar especie'), 'dora');
   expect(within(row).queryByRole('button', { name: /Anguila/ })).toBeNull();
   await userEvent.click(within(row).getByRole('button', { name: /Dorada/ }));
-  await userEvent.type(within(row).getByLabelText('Peso (kg)'), '1,5');
-  await userEvent.upload(within(row).getByLabelText('Foto'), new File(['img'], 'f.jpg', { type: 'image/jpeg' }));
+  await userEvent.type(within(row).getByLabelText('Peso (g)'), '1.500');
+  await userEvent.upload(within(row).getByLabelText('Fotos'), [new File(['a'], 'a.jpg', { type: 'image/jpeg' }), new File(['b'], 'b.jpg', { type: 'image/jpeg' })]);
   await userEvent.click(screen.getByRole('button', { name: 'Guardar jornada' }));
 
   await waitFor(() => expect(api.createCatch).toHaveBeenCalled());
@@ -66,7 +66,8 @@ test('las capturas se añaden con sugerencias de la Pescadex y se guardan en la 
   const c = vi.mocked(api.createCatch).mock.calls[0][0];
   expect(c).toMatchObject({ outingId: outing.id, speciesId: 'dorada', weightG: 1500, location: { lat: 36.27, lng: -6.09 } });
   expect(c.caughtAt).toBe(outing.startedAt);
-  await waitFor(() => expect(api.addCatchPhoto).toHaveBeenCalledWith(c.id, expect.any(Blob)));
+  await waitFor(() => expect(api.addCatchPhoto).toHaveBeenCalledTimes(2));
+  expect(api.addCatchPhoto).toHaveBeenCalledWith(c.id, expect.any(Blob));
 });
 
 test('una fila de pez sin especie impide guardar', async () => {
@@ -86,7 +87,7 @@ describe('si la foto no se puede abrir', () => {
     const row = screen.getByTestId('past-catch-0');
     await userEvent.type(within(row).getByLabelText('Buscar especie'), 'dora');
     await userEvent.click(within(row).getByRole('button', { name: /Dorada/ }));
-    await userEvent.upload(within(row).getByLabelText('Foto'), new File(['img'], 'f.heic', { type: 'image/heic' }));
+    await userEvent.upload(within(row).getByLabelText('Fotos'), new File(['img'], 'f.heic', { type: 'image/heic' }));
     return row;
   }
 

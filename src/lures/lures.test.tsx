@@ -101,10 +101,10 @@ test('una captura propia se puede corregir', async () => {
   backend.catches = [makeCatch({ id: 'c-e', speciesId: 'dorada', weightG: 1200, gear: 'Surf' })];
   renderApp('/captura/c-e');
   await userEvent.click(await screen.findByRole('button', { name: 'Editar captura' }));
-  const w = screen.getByLabelText('Peso (kg)');
-  expect(w).toHaveValue('1,2');
+  const w = screen.getByLabelText('Peso (g)');
+  expect(w).toHaveValue('1200');
   await userEvent.clear(w);
-  await userEvent.type(w, '1,4');
+  await userEvent.type(w, '1400');
   await userEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
   await waitFor(() => expect(api.updateCatch).toHaveBeenCalledWith('c-e', expect.objectContaining({ weightG: 1400, speciesId: 'dorada', gear: 'Surf' })));
 });

@@ -7,12 +7,12 @@ import { BaitPicker } from '../lures/BaitPicker';
 import { GearPicker } from '../gear/GearPicker';
 import { ErrorText } from '../ui/basics';
 import { toLocalInput } from '../ui/format';
-import { MeasureFields, measureInvalid, toNumber } from '../ui/MeasureFields';
+import { MeasureFields, measureInvalid, toGrams, toNumber } from '../ui/MeasureFields';
 import { SpeciesPicker } from './SpeciesPicker';
 
 export function EditCatchForm({ value: c, onSaved, onCancel }: { value: Catch; onSaved(): void; onCancel(): void }) {
   const [species, setSpecies] = useState<Species | null>(SPECIES_BY_ID[c.speciesId] ?? null);
-  const [weight, setWeight] = useState(c.weightG ? String(c.weightG / 1000).replace('.', ',') : '');
+  const [weight, setWeight] = useState(c.weightG ? String(c.weightG) : '');
   const [length, setLength] = useState(c.lengthCm ? String(c.lengthCm).replace('.', ',') : '');
   const [bait, setBait] = useState({ text: c.bait ?? '', lureId: c.lureId });
   const [gear, setGear] = useState(c.gear ?? '');
@@ -33,9 +33,8 @@ export function EditCatchForm({ value: c, onSaved, onCancel }: { value: Catch; o
     if (at > new Date()) return setError('Esa fecha todavía no ha llegado.');
     setBusy(true);
     setError(null);
-    const kg = toNumber(weight);
     try {
-      await updateCatch(c.id, { speciesId: species.id, weightG: kg ? Math.round(kg * 1000) : undefined, lengthCm: toNumber(length), bait: bait.text, lureId: bait.lureId, gear, note, shareExact, caughtAt: when === toLocalInput(c.caughtAt) ? undefined : at.toISOString() });
+      await updateCatch(c.id, { speciesId: species.id, weightG: toGrams(weight), lengthCm: toNumber(length), bait: bait.text, lureId: bait.lureId, gear, note, shareExact, caughtAt: when === toLocalInput(c.caughtAt) ? undefined : at.toISOString() });
       onSaved();
     } catch {
       setError('No se pudieron guardar los cambios. Revisa la conexión e inténtalo de nuevo.');

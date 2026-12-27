@@ -47,7 +47,7 @@ test('se cambian peso y fecha, y una fecha futura se rechaza', async () => {
   expect(api.updateCatch).not.toHaveBeenCalled();
 
   fireEvent.change(when, { target: { value: '2025-06-01T10:00' } });
-  await userEvent.type(screen.getByLabelText(/^Peso/), '1,5');
+  await userEvent.type(screen.getByLabelText(/^Peso/), '1500');
   await userEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
   expect(api.updateCatch).toHaveBeenCalledWith('c1', expect.objectContaining({ weightG: 1500, caughtAt: new Date('2025-06-01T10:00').toISOString() }));
 });

@@ -12,6 +12,7 @@ import { Social } from '../group/Social';
 import { EditCatchForm } from './EditCatchForm';
 import type { Catch, Profile } from '../data/types';
 import { formatDateTime, formatLength, formatWeight } from '../ui/format';
+import { PhotoGallery } from '../ui/Photos';
 import { LocationLine } from '../ui/LocationLine';
 
 export function CatchPage() {
@@ -65,9 +66,7 @@ export function CatchPage() {
       </div>
       {s && <p className="tags"><RarityTag rarity={s.rarity} /></p>}
       {photos.length > 0 && (
-        <div className="photos">
-          {photos.map((u, i) => <img key={u} src={u} alt={`${s?.commonName ?? 'Captura'} de ${author}${photos.length > 1 ? `, foto ${i + 1} de ${photos.length}` : ''}`} />)}
-        </div>
+        <PhotoGallery urls={photos} alt={`${s?.commonName ?? 'Captura'} de ${author}`} />
       )}
       {c.photoUrls.length === 0 && (
         <p className="notice"><strong>Sin foto</strong>, así que no da XP ni desbloquea la especie.</p>

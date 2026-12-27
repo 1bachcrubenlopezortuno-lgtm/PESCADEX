@@ -12,7 +12,7 @@ import { Icon } from '../ui/icons';
 import { MapPicker } from '../ui/MapPicker';
 import { MapView, type Pin } from './MapView';
 import base from './spots.json';
-import { visitedSpots } from './visits';
+import { ownPlaces, visitedSpots, type Place } from './visits';
 
 type Layer = 'sitios' | 'mias' | 'grupo';
 
@@ -63,6 +63,8 @@ function SpotForm({ onSaved, onCancel }: { onSaved(): void; onCancel(): void }) 
   );
 }
 
+const placeDetail = (p: Place) => `Has pescado aquí${p.outings > 1 ? ` ${p.outings} veces` : ''}${p.approx ? ', zona de unos 5 km' : ''}`;
+
 export function MapPage() {
   const me = useAuth().profile!.id;
   const navigate = useNavigate();
@@ -91,10 +93,15 @@ export function MapPage() {
 
   const spots = useMemo(() => [...own, ...(base as Spot[])], [own]);
   const visited = useMemo(() => visitedSpots(spots, outings, me), [spots, outings, me]);
+  const places = useMemo(() => ownPlaces(spots, outings, me), [spots, outings, me]);
+  const total = visited.size + places.length;
   const name = useCallback((id: string) => profiles.find((p) => p.id === id)?.displayName ?? 'Alguien', [profiles]);
 
   const pins = useMemo((): Pin[] => {
-    if (layer === 'sitios') return spots.map((s) => ({ id: s.id, lat: s.lat, lng: s.lng, label: s.name, detail: `${visited.has(s.id) ? 'Visitado. ' : ''}${s.note}`, color: visited.has(s.id) ? '#dff55e' : '#ff7f50' }));
+    if (layer === 'sitios') return [
+      ...spots.map((s) => ({ id: s.id, lat: s.lat, lng: s.lng, label: s.name, detail: `${visited.has(s.id) ? 'Visitado. ' : ''}${s.note}`, been: visited.has(s.id), color: visited.has(s.id) ? '#dff55e' : '#ff7f50' })),
+      ...places.map((p) => ({ id: p.id, lat: p.lat, lng: p.lng, label: p.name, detail: placeDetail(p), been: true, color: '#dff55e', area: p.approx ? 2800 : undefined })),
+    ];
     return catches
       .filter((c) => (c.userId === me) === (layer === 'mias'))
       .flatMap((c) => {
@@ -104,7 +111,7 @@ export function MapPage() {
         const detail = [layer === 'grupo' && name(c.userId), c.weightG && formatWeight(c.weightG), !c.exact && 'zona de unos 5 km'].filter(Boolean).join(', ');
         return [{ ...p, id: c.id, label, detail, color: layer === 'mias' ? '#dff55e' : '#7cc8ff', area: c.exact ? undefined : 2800, href: `/captura/${c.id}` }];
       });
-  }, [layer, spots, visited, catches, me, name]);
+  }, [layer, spots, places, visited, catches, me, name]);
 
   function show(id: string) {
     setFocus(null);
@@ -121,10 +128,22 @@ export function MapPage() {
       {error && <ErrorText>{error}</ErrorText>}
       {layer === 'sitios' ? (
         <>
-          <p><strong>{visited.size}</strong> de {spots.length} sitios visitados. Se marcan solos al hacer una jornada allí con ubicación.</p>
+          <ul className="legend" aria-label="Colores del mapa">
+            <li><span className="dot been" />Has pescado aquí</li>
+            <li><span className="dot" />Por visitar</li>
+          </ul>
+          <p>Has pescado en <strong>{total}</strong> {total === 1 ? 'sitio' : 'sitios'} y tienes {spots.length - visited.size} por visitar. Se marcan solos al hacer una jornada con ubicación.</p>
           {adding ? <SpotForm onCancel={() => setAdding(false)} onSaved={() => { setAdding(false); loadSpots(); }} /> : <button className="btn block" onClick={() => setAdding(true)}>Añadir un sitio</button>}
           <p className="notice">Los puntos son orientativos. Antes de ir, comprueba si se puede pescar: hay zonas protegidas, vedas y playas con horario.</p>
           <ul className="rows">
+            {places.map((p) => (
+              <li key={p.id} data-testid="own-place">
+                <button type="button" className="row-link" onClick={() => show(p.id)}>
+                  <span><strong>{p.name}</strong><small>{placeDetail(p)}</small></span>
+                  <span className="tag win"><Icon name="ok" size={16} />Visitado</span>
+                </button>
+              </li>
+            ))}
             {spots.map((s) => (
               <li key={s.id} data-testid={`spot-${s.id}`}>
                 <button type="button" className="row-link" onClick={() => show(s.id)}>

@@ -13,7 +13,7 @@ import { useMyCatches } from '../pescadex/useMyCatches';
 import { SPECIES_BY_ID, capturable } from '../catalog/catalog';
 import { ErrorText, usePageTitle } from '../ui/basics';
 import { toLocalInput } from '../ui/format';
-import { MeasureFields, measureInvalid, toNumber } from '../ui/MeasureFields';
+import { MeasureFields, measureInvalid, toGrams, toNumber } from '../ui/MeasureFields';
 import { PhotoInput } from '../ui/PhotoInput';
 import { BaitPicker, NO_BAIT, type Bait } from '../lures/BaitPicker';
 import { SpeciesPicker } from './SpeciesPicker';
@@ -105,8 +105,7 @@ export function RegisterPage() {
       const outing = target ?? active ?? (await start({ mode: 'otra', companionIds: [], shareExact: false }, location));
       const newOuting = !myOutings.some((o) => o.id === outing.id);
       const caughtAt = pastOuting && caughtAtInput ? new Date(caughtAtInput).toISOString() : new Date().toISOString();
-      const kg = toNumber(weight);
-      const weightG = kg ? Math.round(kg * 1000) : undefined;
+      const weightG = toGrams(weight);
       const lengthCm = toNumber(length);
       const saved = await createCatch({
         id: catchId,

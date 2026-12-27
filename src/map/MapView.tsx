@@ -11,6 +11,8 @@ export interface Pin extends LatLng {
   /** Radio en metros: se dibuja como zona en vez de como punto. */
   area?: number;
   hollow?: boolean;
+  /** Sitio donde ya has pescado: el mapa se abre encuadrando estos. */
+  been?: boolean;
   href?: string;
 }
 
@@ -63,6 +65,9 @@ export function MapView({ pins, focus, onOpen }: { pins: Pin[]; focus: string | 
       mark.bindPopup(pop).addTo(g);
       marks.current.set(p.id, mark);
     }
+    const been = pins.filter((p) => p.been);
+    const frame = been.length ? been : pins;
+    if (frame.length) map.current?.fitBounds(L.latLngBounds(frame.map((p) => [p.lat, p.lng])), { padding: [36, 36], maxZoom: 11, animate: false });
   }, [pins]);
 
   useEffect(() => {

@@ -6,12 +6,19 @@ export function toNumber(v: string): number | undefined {
   return v.trim() && Number.isFinite(n) && n > 0 ? n : undefined;
 }
 
+/** Peso en gramos. "1.200" son mil doscientos, no uno coma dos. */
+export function toGrams(v: string): number | undefined {
+  const t = v.trim();
+  const n = toNumber(/^\d{1,3}(\.\d{3})+$/.test(t) ? t.replace(/\./g, '') : t);
+  return n && Math.max(1, Math.round(n));
+}
+
 export const measureInvalid = (v: string) => Boolean(v.trim()) && toNumber(v) === undefined;
 
 function Measure({ label, value, onChange, placeholder, note }: { label: string; value: string; onChange(v: string): void; placeholder: string; note?: string }) {
   const id = useId();
   const bad = measureInvalid(value);
-  const msg = bad ? `Escribe un número, por ejemplo ${placeholder}` : note;
+  const msg = bad ? `Escribe un número, por ejemplo ${placeholder}` : (note ?? 'Opcional');
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
@@ -22,12 +29,12 @@ function Measure({ label, value, onChange, placeholder, note }: { label: string;
 }
 
 export function MeasureFields({ weight, length, onWeight, onLength }: { weight: string; length: string; onWeight(v: string): void; onLength(v: string): void }) {
-  const kg = toNumber(weight);
-  // Lo habitual es escribir los gramos en la casilla de kilos.
-  const note = kg && kg >= 100 ? `Son ${kg.toLocaleString('es-ES')} kilos. Si eran gramos, pon ${(kg / 1000).toLocaleString('es-ES')}` : undefined;
+  const g = toGrams(weight);
+  // Quien piensa en kilos escribe "1,5".
+  const note = g && g < 10 ? `¿Son kilos? Pon ${Math.round(toNumber(weight)! * 1000)}` : undefined;
   return (
     <div className="row two">
-      <Measure label="Peso (kg)" value={weight} onChange={onWeight} placeholder="1,2" note={note} />
+      <Measure label="Peso (g)" value={weight} onChange={onWeight} placeholder="800" note={note} />
       <Measure label="Medida (cm)" value={length} onChange={onLength} placeholder="35" />
     </div>
   );

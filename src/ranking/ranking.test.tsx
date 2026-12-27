@@ -46,8 +46,16 @@ test('ordena por especies distintas', async () => {
   expect(rows()[0]).toMatch(/Pepe.*2/);
 });
 
-test('por defecto ordena por nivel y XP', async () => {
+test('por defecto ordena por capturas y explica qué cuenta', async () => {
   renderApp('/ranking');
+  await screen.findAllByTestId('rank-row');
+  expect(screen.getByRole('button', { name: 'Capturas' })).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByText(/El peso y la medida no influyen/)).toBeInTheDocument();
+});
+
+test('por nivel ordena por XP', async () => {
+  renderApp('/ranking');
+  await userEvent.click(await screen.findByRole('button', { name: 'Nivel' }));
   await screen.findAllByTestId('rank-row');
   // Pepe: dorada 75 + sargo 30 + sargo 10 + jornada 5 = 120 XP · Ana: dorada 75 + jornada 5 = 80 XP
   expect(await screen.findByText(/120 XP/)).toBeInTheDocument();

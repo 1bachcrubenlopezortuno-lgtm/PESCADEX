@@ -14,13 +14,17 @@ import { BackLink, ErrorText, Loading, usePageTitle } from '../ui/basics';
 import { DangerAction } from '../ui/DangerAction';
 import { Icon } from '../ui/icons';
 import { formatDay, formatTime, formatWeight } from '../ui/format';
+import { PhotoTile } from '../ui/Photos';
 import { LocationLine } from '../ui/LocationLine';
+
+/** Fotos que no se pudieron subir al apuntar la jornada, por captura. */
+export type PhotoFailed = Record<string, { text: string; expected: number }>;
 
 export function OutingPage() {
   const { id = '' } = useParams();
   const { profile } = useAuth();
   const navigate = useNavigate();
-  const photoFailed = (useLocation().state as { photoFailed?: Record<string, string> } | null)?.photoFailed ?? {};
+  const photoFailed = (useLocation().state as { photoFailed?: PhotoFailed } | null)?.photoFailed ?? {};
   const [data, setData] = useState<{ outing: Outing; catches: Catch[] } | null>(null);
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [lures, setLures] = useState<Lure[]>([]);
@@ -73,9 +77,9 @@ export function OutingPage() {
           </header>
           {!isOwner && isParticipant && <p className="notice">Jornada de {name(outing.ownerId)}. Estás etiquetado.</p>}
           {outing.pending && <p className="notice">Guardada en el móvil. Se subirá sola cuando haya conexión.</p>}
-          {catches.filter((c) => photoFailed[c.id] && !c.photoUrls.length).map((c) => (
+          {catches.filter((c) => photoFailed[c.id] && c.photoUrls.length < photoFailed[c.id].expected).map((c) => (
             <div key={c.id} className="notice" role="alert">
-              <p><strong>La jornada está guardada, pero falta la foto de {speciesName(c)}.</strong> {photoFailed[c.id]}</p>
+              <p><strong>La jornada está guardada, pero falta {c.photoUrls.length ? 'alguna' : 'la'} foto de {speciesName(c)}.</strong> {photoFailed[c.id].text}</p>
               <Link to={`/captura/${c.id}`}>Añadir la foto</Link>
             </div>
           ))}
@@ -130,11 +134,11 @@ export function OutingPage() {
           {catches.length === 0 && <p className="muted">En blanco: no hay capturas en esta jornada.</p>}
           <ul className="catch-grid">
             {catches.map((c) => {
-              const photo = c.photoUrls.find(Boolean);
+              const photos = c.photoUrls.filter(Boolean);
               return (
                 <li key={c.id}>
                   <Link className="catch-card" to={`/captura/${c.id}`}>
-                    {photo ? <img src={photo} alt="" loading="lazy" /> : <span className="no-photo"><Icon name="camara" size={28} />Sin foto</span>}
+                    {photos.length ? <PhotoTile urls={photos} /> : <span className="no-photo"><Icon name="camara" size={28} />Sin foto</span>}
                     <strong>{speciesName(c)}</strong>
                     <small>{[c.weightG && formatWeight(c.weightG), c.userId === me ? 'Tú' : name(c.userId)].filter(Boolean).join(', ')}</small>
                   </Link>

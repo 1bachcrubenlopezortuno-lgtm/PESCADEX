@@ -63,4 +63,5 @@ test('la jornada de otro no sale en tu cuaderno, sino en Etiquetado', async () =
   expect(screen.getByText('La de Pepe')).toBeInTheDocument();
   expect(screen.queryByText('La mía')).toBeNull();
   expect(screen.queryByText('Pepe solo')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Grupo' })).toBeNull();
 });

@@ -97,6 +97,18 @@ describe('mapa', () => {
     await waitFor(() => expect(screen.getByTestId('spot-fontanilla')).toHaveTextContent('Visitado'));
     expect(screen.getByTestId('spot-bornos')).not.toHaveTextContent('Visitado');
   });
+  test('un espigón propio sale con su nombre y no marca la playa de al lado', async () => {
+    const punta = { lat: 37.167945, lng: -7.402264 }; // a 3 km de Isla Canela
+    backend.outings = [
+      makeOuting({ placeName: 'Espigón Punta del Moral', exact: punta }),
+      makeOuting({ ownerId: 'u2', companionIds: ['u1'], placeName: 'Espigón Punta del Moral', approx: { lat: 37.19, lng: -7.34 } }),
+    ];
+    renderApp('/mapa');
+    const place = await screen.findByTestId('own-place');
+    expect(place).toHaveTextContent('Espigón Punta del Moral');
+    expect(place).toHaveTextContent('2 veces');
+    for (const s of screen.getAllByTestId(/^spot-/)) expect(s).not.toHaveTextContent('Visitado');
+  });
   test('de los demás se pinta una zona, no un punto', async () => {
     backend.catches = [makeCatch({ userId: 'u2', speciesId: 'corvina', approx: { lat: 36.3, lng: -6.1 } }), makeCatch({ userId: 'u1', speciesId: 'dorada', exact: { lat: 36.3, lng: -6.1 } })];
     renderApp('/mapa');

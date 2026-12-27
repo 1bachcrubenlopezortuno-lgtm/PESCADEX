@@ -12,9 +12,9 @@ import { speciesRecords, standings, type Standing } from './standings';
 type Board = 'nivel' | 'capturas' | 'especies' | 'records';
 
 const BOARDS: { id: Board; label: string }[] = [
-  { id: 'nivel', label: 'Nivel' },
   { id: 'capturas', label: 'Capturas' },
   { id: 'especies', label: 'Especies' },
+  { id: 'nivel', label: 'Nivel' },
   { id: 'records', label: 'Récords' },
 ];
 
@@ -22,6 +22,13 @@ const VALUE: Record<Exclude<Board, 'records'>, (s: Standing) => number> = {
   nivel: (s) => s.xp,
   capturas: (s) => s.validCatches,
   especies: (s) => s.species,
+};
+
+const HOW: Record<Board, string> = {
+  nivel: 'Sube con los XP. Cada captura con foto da más cuanto más rara es la especie, el triple si es la primera vez que la sacas y la mitad más si es tu récord. Cada jornada da 5 XP, también si te etiquetan.',
+  capturas: 'Cuenta las capturas con foto. El peso y la medida no influyen.',
+  especies: 'Cuenta las especies distintas que has sacado, con foto.',
+  records: 'La pieza más grande de cada especie. Solo entran las que tienen peso o medida.',
 };
 
 function valueLabel(board: Exclude<Board, 'records'>, s: Standing): string {
@@ -33,7 +40,7 @@ function valueLabel(board: Exclude<Board, 'records'>, s: Standing): string {
 export function RankingPage() {
   const { profile } = useAuth();
   usePageTitle('Ranking');
-  const [board, setBoard] = useState<Board>('nivel');
+  const [board, setBoard] = useState<Board>('capturas');
   const [data, setData] = useState<{ profiles: Profile[]; catches: Catch[]; outings: Outing[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -52,6 +59,7 @@ export function RankingPage() {
       <BackLink to="/grupo" />
       <h1>Ranking</h1>
       <Segmented<Board> label="Clasificar por" options={BOARDS} value={board} onChange={setBoard} />
+      <p className="muted">{HOW[board]}</p>
       {error && <ErrorText>{error}</ErrorText>}
       {!data && !error && <Loading what="Cargando el ranking…" />}
 

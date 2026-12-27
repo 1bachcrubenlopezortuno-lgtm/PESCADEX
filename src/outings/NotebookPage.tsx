@@ -10,15 +10,15 @@ import { ErrorText, Loading, Segmented, usePageTitle } from '../ui/basics';
 import { formatDayShort, formatTime } from '../ui/format';
 import { Icon } from '../ui/icons';
 import { OutingScene } from './OutingScene';
+import type { PhotoFailed } from './OutingPage';
 import { PastOutingForm } from './PastOutingForm';
 import { StartOutingForm } from './StartOutingForm';
 import { isActive, useActiveOuting } from './useActiveOuting';
 
-type Tab = 'mias' | 'etiquetado' | 'grupo';
+type Tab = 'mias' | 'etiquetado';
 const EMPTY: Record<Tab, string> = {
   mias: 'Todavía no hay jornadas. Empieza una cuando salgas a pescar o apunta una pasada.',
   etiquetado: 'Aquí salen las jornadas de otros en las que te han etiquetado. De momento no hay ninguna.',
-  grupo: 'El grupo todavía no tiene jornadas.',
 };
 
 export function NotebookPage() {
@@ -49,7 +49,7 @@ export function NotebookPage() {
 
   const names = useMemo(() => new Map(profiles.map((p) => [p.id, p.displayName])), [profiles]);
   const gears = useMemo(() => recentGear([...outings.filter((o) => o.ownerId === me), ...catches.filter((c) => c.userId === me)]), [outings, catches, me]);
-  const shown = tab === 'grupo' ? outings : outings.filter((o) => (tab === 'mias' ? o.ownerId === me : o.ownerId !== me && o.companionIds.includes(me)));
+  const shown = outings.filter((o) => (tab === 'mias' ? o.ownerId === me : o.ownerId !== me && o.companionIds.includes(me)));
 
   return (
     <div>
@@ -94,13 +94,20 @@ export function NotebookPage() {
           onCancel={() => setForm('none')}
           onSave={async (o, fish) => {
             await createOuting(o);
-            const photoFailed: Record<string, string> = {};
+            const photoFailed: PhotoFailed = {};
             for (const f of fish) {
               const id = f.id;
               await createCatch({ id, outingId: o.id, speciesId: f.speciesId, caughtAt: o.startedAt, weightG: f.weightG, lengthCm: f.lengthCm, bait: f.bait, lureId: f.lureId, gear: f.gear, shareExact: false, location: o.location });
               // Si la foto falla, la captura queda guardada sin ella y la jornada lo avisa.
-              if (f.photo && !uploaded.current.has(id)) {
-                await preparePhoto(f.photo).then((b) => addCatchPhoto(id, b)).then(() => uploaded.current.add(id)).catch((err) => { photoFailed[id] = photoErrorText(err); });
+              for (const [i, photo] of f.photos.entries()) {
+                const key = `${id}:${i}`;
+                if (uploaded.current.has(key)) continue;
+                try {
+                  await addCatchPhoto(id, await preparePhoto(photo));
+                  uploaded.current.add(key);
+                } catch (err) {
+                  photoFailed[id] = { text: photoErrorText(err), expected: f.photos.length };
+                }
               }
             }
             navigate(`/jornada/${o.id}`, { state: { photoFailed } });
@@ -114,7 +121,7 @@ export function NotebookPage() {
         </div>
       )}
 
-      <Segmented<Tab> label="Ver jornadas" options={[{ id: 'mias', label: 'Mías' }, { id: 'etiquetado', label: 'Etiquetado' }, { id: 'grupo', label: 'Grupo' }]} value={tab} onChange={setTab} />
+      <Segmented<Tab> label="Ver jornadas" options={[{ id: 'mias', label: 'Mías' }, { id: 'etiquetado', label: 'Etiquetado' }]} value={tab} onChange={setTab} />
       {error && <ErrorText>{error}</ErrorText>}
       {!loaded && <Loading what="Cargando las jornadas…" />}
       <ul className="rows">
