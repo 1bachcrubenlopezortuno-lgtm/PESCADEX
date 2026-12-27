@@ -70,6 +70,11 @@ update auth.users set encrypted_password = crypt('nueva-contraseña', gen_salt('
 
 Solo se publica cuando hay cambios en la rama `main`.
 
+> Si una compilación falla en `npx wrangler preview`, es la de una rama de trabajo, no la de `main`
+> (que usa `npx wrangler deploy`). No afecta a la app publicada; con el paso 5 dejan de salir.
+> Si subes un commit a una rama y luego el mismo a `main`, puede que solo se compile como rama:
+> sube a `main` un commit nuevo.
+
 ### 5. Instalarla en el móvil
 
 - **iPhone:** abre el enlace en **Safari** → botón Compartir → **Añadir a pantalla de inicio**.
