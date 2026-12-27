@@ -8,6 +8,9 @@ const day = (t: number) => new Date(t).toISOString().slice(0, 10);
 /** Al servicio meteorológico solo se le manda la zona de ~5 km, nunca el punto exacto. */
 const coarse = (v: number) => (Math.floor(v / 0.05) * 0.05 + 0.025).toFixed(3);
 
+const zone = (at: LatLng, t: number) => ({ latitude: coarse(at.lat), longitude: coarse(at.lng), start_date: day(t - DAY / 2), end_date: day(t + DAY / 2) });
+const hourOf = (t: number) => new Date(Math.round(t / 3_600_000) * 3_600_000).toISOString().slice(0, 16);
+
 async function hourly(url: string, params: Record<string, string>): Promise<Hourly> {
   const res = await fetch(`${url}?${new URLSearchParams({ ...params, timezone: 'GMT' })}`);
   if (!res.ok) throw new Error(`weather ${res.status}`);
@@ -45,17 +48,25 @@ export function tideOf(level: (number | null)[], i: number): Tide | undefined {
   return c > a ? 'subiendo' : 'bajando';
 }
 
+/** Marea en una zona a una hora. Vacía si no hay datos o casi no hay carrera. */
+export async function fetchTide(at: LatLng, iso: string): Promise<Tide | null> {
+  const t = new Date(iso).getTime();
+  const m = await hourly('https://marine-api.open-meteo.com/v1/marine', { ...zone(at, t), hourly: 'sea_level_height_msl' });
+  const i = m.time.indexOf(hourOf(t));
+  return i < 0 ? null : (tideOf(m.sea_level_height_msl ?? [], i) ?? null);
+}
+
 /** Tiempo que hacía en una zona y hora, traducido a las opciones de la jornada. */
 export async function fetchConditions(at: LatLng, iso: string, mode: OutingMode, now = Date.now()): Promise<Conditions> {
   const t = new Date(iso).getTime();
-  const base = { latitude: coarse(at.lat), longitude: coarse(at.lng), start_date: day(t - DAY / 2), end_date: day(t + DAY / 2) };
+  const base = zone(at, t);
   const old = now - t > 7 * DAY; // el histórico tarda unos días en tener los datos
   const sea = mode === 'embalse' || mode === 'rio' ? null : hourly('https://marine-api.open-meteo.com/v1/marine', { ...base, hourly: 'wave_height,sea_level_height_msl' }).catch(() => null);
   const w = await hourly(old ? 'https://archive-api.open-meteo.com/v1/archive' : 'https://api.open-meteo.com/v1/forecast', {
     ...base,
     hourly: 'temperature_2m,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,is_day',
   });
-  const hour = new Date(Math.round(t / 3_600_000) * 3_600_000).toISOString().slice(0, 16);
+  const hour = hourOf(t);
   const i = w.time.indexOf(hour);
   if (i < 0) throw new Error('weather hour');
   if (w.temperature_2m?.[i] == null) throw new Error('weather empty');

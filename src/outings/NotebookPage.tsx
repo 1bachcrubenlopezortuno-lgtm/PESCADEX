@@ -9,6 +9,7 @@ import { recentGear } from '../gear/rods';
 import { ErrorText, Loading, Segmented, usePageTitle } from '../ui/basics';
 import { formatDayShort, formatTime } from '../ui/format';
 import { Icon } from '../ui/icons';
+import { tideZone } from './conditions';
 import { OutingScene } from './OutingScene';
 import type { PhotoFailed } from './OutingPage';
 import { PastOutingForm } from './PastOutingForm';
@@ -49,6 +50,10 @@ export function NotebookPage() {
 
   const names = useMemo(() => new Map(profiles.map((p) => [p.id, p.displayName])), [profiles]);
   const gears = useMemo(() => recentGear([...outings.filter((o) => o.ownerId === me), ...catches.filter((c) => c.userId === me)]), [outings, catches, me]);
+  // Lo más reciente primero: así manda la última jornada y el punto más nuevo de cada sitio.
+  const mine = useMemo(() => outings.filter((o) => o.ownerId === me).sort((a, b) => b.startedAt.localeCompare(a.startedAt)), [outings, me]);
+  const defaultMode = mine[0]?.mode;
+  const places = useMemo(() => mine.flatMap((o) => (o.placeName && o.exact ? [{ name: o.placeName, at: o.exact }] : [])), [mine]);
   const shown = outings.filter((o) => (tab === 'mias' ? o.ownerId === me : o.ownerId !== me && o.companionIds.includes(me)));
 
   return (
@@ -80,6 +85,7 @@ export function NotebookPage() {
         <StartOutingForm
           friends={profiles.filter((p) => p.id !== me)}
           recentGear={gears}
+          defaultMode={defaultMode}
           onCancel={() => setForm('none')}
           onStart={async (i, at) => {
             await start(i, at);
@@ -91,13 +97,15 @@ export function NotebookPage() {
         <PastOutingForm
           friends={profiles.filter((p) => p.id !== me)}
           recentGear={gears}
+          defaultMode={defaultMode}
+          places={places}
           onCancel={() => setForm('none')}
           onSave={async (o, fish) => {
             await createOuting(o);
             const photoFailed: PhotoFailed = {};
             for (const f of fish) {
               const id = f.id;
-              await createCatch({ id, outingId: o.id, speciesId: f.speciesId, caughtAt: o.startedAt, weightG: f.weightG, lengthCm: f.lengthCm, bait: f.bait, lureId: f.lureId, gear: f.gear, shareExact: false, location: o.location });
+              await createCatch({ id, outingId: o.id, speciesId: f.speciesId, caughtAt: f.caughtAt, weightG: f.weightG, lengthCm: f.lengthCm, bait: f.bait, lureId: f.lureId, gear: f.gear, shareExact: false, location: o.location, tideAt: tideZone(o.mode, o.location) });
               // Si la foto falla, la captura queda guardada sin ella y la jornada lo avisa.
               for (const [i, photo] of f.photos.entries()) {
                 const key = `${id}:${i}`;
@@ -117,7 +125,7 @@ export function NotebookPage() {
       {form === 'none' && !loadingActive && (
         <div className="row stack">
           {!active && <button className="btn block" onClick={() => setForm('start')}>Empezar jornada</button>}
-          <button className="btn secondary block" onClick={() => setForm('past')}>Apuntar jornada pasada</button>
+          <button className="btn block" onClick={() => setForm('past')}>Apuntar jornada pasada</button>
         </div>
       )}
 

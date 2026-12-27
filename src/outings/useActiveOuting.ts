@@ -4,8 +4,9 @@ import { useGeolocation } from '../catches/useGeolocation';
 import { createOuting, endOuting, listOutings } from '../data/api';
 import type { LatLng, Outing, OutingMode } from '../data/types';
 import type { Conditions } from './conditions';
+import { MAX_OUTING_MS } from './times';
 
-export const ACTIVE_WINDOW_MS = 18 * 3600_000;
+export const ACTIVE_WINDOW_MS = MAX_OUTING_MS;
 
 export function isActive(o: Outing, now = Date.now()): boolean {
   return o.endedAt === null && now - new Date(o.startedAt).getTime() < ACTIVE_WINDOW_MS;

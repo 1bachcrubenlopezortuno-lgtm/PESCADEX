@@ -1,6 +1,6 @@
 import type { Habitat, Rarity, Species } from '../catalog/types';
 import type { GameCatch } from '../game/xp';
-import { parseConditions, type Conditions } from '../outings/conditions';
+import { isTide, parseConditions, type Conditions, type Tide } from '../outings/conditions';
 import { supabase } from './supabase';
 import type { Catch, Comment, LatLng, Reaction, Rod, ReactionKind, Spot, Lure, LureKind, NewCatch, NewOuting, Outing, Profile } from './types';
 
@@ -210,6 +210,7 @@ export async function createCatch(c: NewCatch): Promise<void> {
       lure_id: c.lureId ?? null,
       note: c.note?.trim() || null,
       share_exact: c.shareExact,
+      tide: c.tide ?? null,
     },
     { onConflict: 'id', ignoreDuplicates: true },
   );
@@ -220,7 +221,7 @@ export async function createCatch(c: NewCatch): Promise<void> {
   }
 }
 
-export type CatchPatch = Pick<NewCatch, 'weightG' | 'lengthCm' | 'bait' | 'gear' | 'lureId' | 'note' | 'shareExact' | 'speciesId'> & { caughtAt?: string };
+export type CatchPatch = Pick<NewCatch, 'weightG' | 'lengthCm' | 'bait' | 'gear' | 'lureId' | 'note' | 'shareExact' | 'speciesId'> & { caughtAt?: string; tide?: Tide | null };
 
 export async function updateCatch(id: string, c: CatchPatch): Promise<void> {
   const { error } = await supabase
@@ -234,7 +235,7 @@ export async function updateCatch(id: string, c: CatchPatch): Promise<void> {
       lure_id: c.lureId ?? null,
       note: c.note?.trim() || null,
       share_exact: c.shareExact,
-      ...(c.caughtAt ? { caught_at: c.caughtAt } : {}),
+      ...(c.caughtAt ? { caught_at: c.caughtAt, tide: c.tide ?? null } : {}),
     })
     .eq('id', id);
   fail(error);
@@ -285,6 +286,7 @@ async function toCatches(rows: Row[]): Promise<Catch[]> {
       photoPaths: photos.map((p: Row) => p.path as string),
       gear: r.gear ?? null,
       lureId: r.lure_id ?? null,
+      tide: isTide(r.tide) ? r.tide : null,
       createdAt: r.created_at ?? r.caught_at,
     };
   });

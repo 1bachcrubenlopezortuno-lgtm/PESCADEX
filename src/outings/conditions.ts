@@ -1,3 +1,5 @@
+import type { LatLng, OutingMode } from '../data/types';
+
 /** Cómo estaba el día. Todo es opcional. */
 export const SKY = { sol: 'Soleado', nubes: 'Con nubes', cubierto: 'Cubierto', lluvia: 'Lluvia', niebla: 'Niebla', noche: 'De noche' } as const;
 export const WIND = { calma: 'Sin viento', levante: 'Levante', poniente: 'Poniente', norte: 'Norte', sur: 'Sur' } as const;
@@ -9,6 +11,11 @@ export type Water = keyof typeof WATER;
 
 export const TIDE = { subiendo: 'Marea subiendo', bajando: 'Marea bajando', pleamar: 'Marea alta', bajamar: 'Marea baja' } as const;
 export type Tide = keyof typeof TIDE;
+
+/** Dónde mirar la marea de una captura. En agua dulce no hay. */
+export const tideZone = (mode: OutingMode, at: LatLng | null): LatLng | null => (mode === 'embalse' || mode === 'rio' ? null : at);
+
+export const isTide = (v: unknown): v is Tide => typeof v === 'string' && v in TIDE;
 
 export interface Conditions {
   sky?: Sky;

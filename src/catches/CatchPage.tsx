@@ -8,6 +8,7 @@ import { DangerAction } from '../ui/DangerAction';
 import { Icon } from '../ui/icons';
 import { preparePhoto } from '../data/photo';
 import { photoErrorText } from '../data/photoError';
+import { TIDE } from '../outings/conditions';
 import { Social } from '../group/Social';
 import { EditCatchForm } from './EditCatchForm';
 import type { Catch, Profile } from '../data/types';
@@ -101,6 +102,7 @@ export function CatchPage() {
       {!(mine && editing) && <dl className="facts">
         <div><dt>Pescador</dt><dd><Link className="inline-link" to={`/perfil/${c.userId}`}>{author}</Link></dd></div>
         <div><dt>Fecha</dt><dd>{formatDateTime(c.caughtAt)}</dd></div>
+        {c.tide && <div><dt>Marea</dt><dd>{TIDE[c.tide]}</dd></div>}
         {c.weightG != null && <div><dt>Peso</dt><dd>{formatWeight(c.weightG)}</dd></div>}
         {c.lengthCm != null && <div><dt>Medida</dt><dd>{formatLength(c.lengthCm)}</dd></div>}
         {c.bait && <div><dt>Cebo</dt><dd>{c.bait}</dd></div>}

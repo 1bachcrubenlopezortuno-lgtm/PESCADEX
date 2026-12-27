@@ -8,6 +8,7 @@ import { photoErrorText } from '../data/photoError';
 import type { LatLng, Outing } from '../data/types';
 import { levelInfo } from '../game/levels';
 import { catchXpEvents, totalXp, type GameCatch } from '../game/xp';
+import { tideZone } from '../outings/conditions';
 import { useActiveOuting } from '../outings/useActiveOuting';
 import { useMyCatches } from '../pescadex/useMyCatches';
 import { SPECIES_BY_ID, capturable } from '../catalog/catalog';
@@ -120,6 +121,7 @@ export function RegisterPage() {
         note,
         shareExact,
         location,
+        tideAt: tideZone(outing.mode, location ?? outing.exact ?? outing.approx),
       });
 
       let uploaded = 0;

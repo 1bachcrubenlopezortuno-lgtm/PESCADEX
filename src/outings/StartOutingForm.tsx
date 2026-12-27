@@ -8,8 +8,9 @@ import { GearPicker } from '../gear/GearPicker';
 import { ErrorText } from '../ui/basics';
 import type { StartInput } from './useActiveOuting';
 
-export function StartOutingForm({ friends, recentGear, onStart, onCancel }: { friends: Profile[]; recentGear: string[]; onStart(i: StartInput, at: LatLng | null): Promise<unknown>; onCancel(): void }) {
-  const [mode, setMode] = useState<OutingMode>('surfcasting');
+export function StartOutingForm({ friends, recentGear, defaultMode = 'surfcasting', onStart, onCancel }: { friends: Profile[]; recentGear: string[]; defaultMode?: OutingMode; onStart(i: StartInput, at: LatLng | null): Promise<unknown>; onCancel(): void }) {
+  const [pickedMode, setMode] = useState<OutingMode | null>(null);
+  const mode = pickedMode ?? defaultMode;
   const [companions, setCompanions] = useState<string[]>([]);
   const [shareExact, setShareExact] = useState(false);
   const [placeName, setPlaceName] = useState('');

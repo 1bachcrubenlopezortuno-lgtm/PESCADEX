@@ -405,6 +405,9 @@ alter table public.outings add column if not exists gear text check (length(gear
 alter table public.catches drop constraint if exists catches_gear_check;
 alter table public.catches add constraint catches_gear_check check (length(gear) <= 1500);
 
+-- Marea a la hora de cada captura. Se guarda porque el servicio que la da no conserva las antiguas.
+alter table public.catches add column if not exists tide text check (tide in ('subiendo','bajando','pleamar','bajamar'));
+
 -- Generado por scripts/gen-species-seed.ts a partir de src/catalog/species.json. No editar a mano.
 insert into public.species (id, common_name, rarity, legal) values
   ('barbo-gitano', 'Barbo gitano', 'comun', 'libre'),

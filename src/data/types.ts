@@ -1,4 +1,4 @@
-import type { Conditions } from '../outings/conditions';
+import type { Conditions, Tide } from '../outings/conditions';
 
 export interface Profile {
   id: string;
@@ -61,6 +61,8 @@ export interface Catch {
   photoPaths: string[];
   gear: string | null;
   lureId: string | null;
+  /** Marea a la hora de la captura. */
+  tide?: Tide | null;
   createdAt: string;
   /** Guardada en el móvil, aún sin subir. */
   pending?: boolean;
@@ -79,6 +81,9 @@ export interface NewCatch {
   note?: string;
   shareExact: boolean;
   location: LatLng | null;
+  /** Dónde mirar la marea al subirla (no se guarda). Vacío en agua dulce o sin ubicación. */
+  tideAt?: LatLng | null;
+  tide?: Tide | null;
 }
 
 export interface NewOuting {

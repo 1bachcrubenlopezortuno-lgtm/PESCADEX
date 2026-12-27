@@ -1,6 +1,6 @@
 # Jornada pasada rellenada desde las fotos — Diseño
 
-Fecha: 2026-12-27 · Estado: pendiente de aprobación
+Fecha: 2026-12-27 · Estado: aprobado
 
 ## Por qué
 

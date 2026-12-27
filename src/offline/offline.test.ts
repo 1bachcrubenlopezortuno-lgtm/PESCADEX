@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { vi } from 'vitest';
 
 vi.mock('../data/remote');
-vi.mock('../weather/openMeteo', () => ({ fetchConditions: vi.fn(async () => ({ sky: 'sol' })) }));
+vi.mock('../weather/openMeteo', () => ({ fetchConditions: vi.fn(async () => ({ sky: 'sol' })), fetchTide: vi.fn(async () => null) }));
 
 import * as api from '../data/api';
 import * as remote from '../data/remote';
@@ -121,4 +121,40 @@ test('lo pendiente de una persona no se sube con la cuenta de otra', async () =>
   rememberProfile({ id: 'u2', displayName: 'Pepe', avatarPath: null });
   await flush();
   expect(remote.createCatch).not.toHaveBeenCalled();
+});
+
+describe('la marea de cada captura', () => {
+  const at = { lat: 36.3, lng: -6.1 };
+  test('se consulta al subirla, también si se guardó sin cobertura', async () => {
+    const { fetchTide } = await import('../weather/openMeteo');
+    vi.mocked(fetchTide).mockResolvedValue('subiendo');
+    online = false;
+    await api.createCatch({ ...fish, tideAt: at });
+    expect(fetchTide).not.toHaveBeenCalled();
+    online = true;
+    await flush();
+    expect(fetchTide).toHaveBeenCalledWith(at, fish.caughtAt);
+    expect(vi.mocked(remote.createCatch).mock.calls[0][0]).toMatchObject({ id: 'c1', tide: 'subiendo' });
+  });
+
+  test('si falla la consulta, la captura se sube igual', async () => {
+    const { fetchTide } = await import('../weather/openMeteo');
+    vi.mocked(fetchTide).mockRejectedValue(new Error('Failed to fetch'));
+    expect(await api.createCatch({ ...fish, tideAt: at })).toBe('subido');
+    expect(vi.mocked(remote.createCatch).mock.calls[0][0].tide).toBeUndefined();
+  });
+
+  test('al cambiar la hora se recalcula, y si no se puede se vacía', async () => {
+    const { fetchTide } = await import('../weather/openMeteo');
+    vi.mocked(remote.listCatches).mockResolvedValue([{ id: 'x', userId: 'u1', outingId: 'o1', caughtAt: fish.caughtAt, exact: at, approx: null, tide: 'subiendo', photoUrls: [], photoPaths: [] } as unknown as Catch]);
+    vi.mocked(remote.listOutings).mockResolvedValue([{ id: 'o1', ownerId: 'u1', mode: 'spinning', startedAt: outing.startedAt, companionIds: [] } as never]);
+    vi.mocked(fetchTide).mockResolvedValueOnce('bajando').mockRejectedValueOnce(new Error('timeout'));
+    const patch = { speciesId: 'dorada', shareExact: false };
+    await api.updateCatch('x', { ...patch, caughtAt: '2026-11-22T15:00:00Z' });
+    expect(remote.updateCatch).toHaveBeenLastCalledWith('x', expect.objectContaining({ tide: 'bajando' }));
+    await api.updateCatch('x', { ...patch, caughtAt: '2026-11-22T16:00:00Z' });
+    expect(remote.updateCatch).toHaveBeenLastCalledWith('x', expect.objectContaining({ tide: null }));
+    await api.updateCatch('x', patch);
+    expect(remote.updateCatch).toHaveBeenLastCalledWith('x', patch);
+  });
 });

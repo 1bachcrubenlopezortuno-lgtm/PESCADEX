@@ -6,6 +6,8 @@
 import { cacheGet, cacheSet, enqueue, pendingItems, removeItems, updateItem, type Item, type Op } from '../offline/outbox';
 import { isNetworkError, withTimeout } from '../offline/net';
 import { flush } from '../offline/sync';
+import { tideZone, type Tide } from '../outings/conditions';
+import { fetchTide } from '../weather/openMeteo';
 import * as remote from './remote';
 import { rememberedProfile } from './session';
 import type { Catch, NewCatch, NewOuting, Outing } from './types';
@@ -127,11 +129,20 @@ export async function endOuting(id: string, endedAt: string): Promise<Saved> {
   return save({ kind: 'end', id, endedAt });
 }
 
+async function tideOfCatch(id: string, caughtAt: string): Promise<Tide | null> {
+  const c = await getCatch(id);
+  const mode = (await allOutings()).find((o) => o.id === c.outingId)?.mode;
+  const at = mode && tideZone(mode, c.exact ?? c.approx);
+  return at ? withTimeout(fetchTide(at, caughtAt), 8_000) : null;
+}
+
 /** Editar o borrar algo que aún no se ha subido se hace en el propio móvil. */
 export async function updateCatch(id: string, p: remote.CatchPatch): Promise<void> {
   const local = (await pending()).find((i) => i.kind === 'catch' && i.id === id);
   if (local?.kind === 'catch') return updateItem({ ...local, error: undefined, catch: { ...local.catch, ...p, caughtAt: p.caughtAt ?? local.catch.caughtAt } });
-  return remote.updateCatch(id, p);
+  if (!p.caughtAt) return remote.updateCatch(id, p);
+  // Cambia la hora, cambia la marea. Si no se puede consultar se vacía: mejor nada que la de otra hora.
+  return remote.updateCatch(id, { ...p, tide: await tideOfCatch(id, p.caughtAt).catch(() => null) });
 }
 
 export async function updateOuting(id: string, p: remote.OutingPatch): Promise<void> {

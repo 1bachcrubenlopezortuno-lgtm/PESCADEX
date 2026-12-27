@@ -75,14 +75,14 @@ describe('apuntar jornada pasada', () => {
     expect(new Date(o.startedAt).getDate()).toBe(15);
   });
 
-  test('la hora de fin debe ser posterior al inicio', async () => {
+  test('una jornada de más de 18 horas no se guarda', async () => {
     renderApp('/cuaderno');
     await userEvent.click(await screen.findByRole('button', { name: 'Apuntar jornada pasada' }));
     await userEvent.type(screen.getByLabelText('Día'), '2026-11-15');
-    await userEvent.type(screen.getByLabelText('Desde'), '13:00');
-    await userEvent.type(screen.getByLabelText('Hasta'), '07:00');
+    await userEvent.type(screen.getByLabelText('Desde'), '10:00');
+    await userEvent.type(screen.getByLabelText('Hasta'), '09:00');
     await userEvent.click(screen.getByRole('button', { name: 'Guardar jornada' }));
-    expect(screen.getByText('La hora de fin tiene que ser posterior a la de inicio.')).toBeInTheDocument();
+    expect(screen.getByText('Son más de 18 horas. Revisa las horas de inicio y fin.')).toBeInTheDocument();
     expect(api.createOuting).not.toHaveBeenCalled();
   });
 

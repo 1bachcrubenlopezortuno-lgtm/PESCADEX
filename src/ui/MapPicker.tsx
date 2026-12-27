@@ -47,6 +47,8 @@ export function MapPicker({ value, onChange }: { value: LatLng | null; onChange(
       return;
     }
     const ll: [number, number] = [value.lat, value.lng];
+    // El punto puede venir de una foto o del nombre del sitio: que se vea.
+    if (!m.getBounds().contains(ll)) m.setView(ll, 13);
     if (marker.current) marker.current.setLatLng(ll);
     else marker.current = L.circleMarker(ll, { radius: 10, color: '#36e0c2', weight: 3, fillColor: '#36e0c2', fillOpacity: 0.5 }).addTo(m);
   }, [value]);

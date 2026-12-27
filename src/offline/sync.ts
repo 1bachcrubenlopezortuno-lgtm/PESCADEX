@@ -1,6 +1,6 @@
 import * as remote from '../data/remote';
 import { rememberedProfile } from '../data/session';
-import { fetchConditions } from '../weather/openMeteo';
+import { fetchConditions, fetchTide } from '../weather/openMeteo';
 import { isNetworkError, withTimeout } from './net';
 import { pendingItems, removeItems, updateItem, type Item } from './outbox';
 
@@ -15,8 +15,12 @@ async function send(i: Item): Promise<void> {
     }
     case 'end':
       return withTimeout(remote.endOuting(i.id, i.endedAt), 15_000);
-    case 'catch':
-      return withTimeout(remote.createCatch(i.catch), 15_000);
+    case 'catch': {
+      // La marea es un extra: si no se puede consultar, la captura se sube sin ella.
+      const c = i.catch;
+      const tide = c.tideAt ? await withTimeout(fetchTide(c.tideAt, c.caughtAt), 8_000).catch(() => null) : null;
+      return withTimeout(remote.createCatch(tide ? { ...c, tide } : c), 15_000);
+    }
     case 'photo':
       return withTimeout(remote.addCatchPhoto(i.catchId, i.photo, i.id), 60_000);
   }

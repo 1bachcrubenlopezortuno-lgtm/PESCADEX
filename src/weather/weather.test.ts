@@ -1,7 +1,7 @@
 import { vi } from 'vitest';
 import { conditionLabels, parseConditions } from '../outings/conditions';
 import { moonLabel } from './moon';
-import { fetchConditions, tideOf } from './openMeteo';
+import { fetchConditions, fetchTide, tideOf } from './openMeteo';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -44,6 +44,14 @@ test('sin datos de mar sigue dando cielo y viento', async () => {
   const c = await fetchConditions(conil, '2026-11-22T13:00:00Z', 'barco', now);
   expect(c).toMatchObject({ sky: 'lluvia', wind: 'calma' });
   expect(c.water).toBeUndefined();
+});
+test('la marea de un pez es la de su hora y solo manda la zona', async () => {
+  const f = stub();
+  expect(await fetchTide(conil, '2026-11-22T13:10:00Z')).toBe('subiendo');
+  expect(await fetchTide(conil, '2026-11-22T19:10:00Z')).toBe('bajando');
+  const url = String(f.mock.calls[0][0]);
+  expect(url).toContain('latitude=36.275');
+  expect(url).not.toContain('36.284');
 });
 test('sin carrera de marea no se inventa', () => {
   expect(tideOf(hours.map((_, i) => 0.1 * Math.sin(i)), 12)).toBeUndefined();
