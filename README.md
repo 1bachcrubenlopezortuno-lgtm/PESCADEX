@@ -70,8 +70,9 @@ update auth.users set encrypted_password = crypt('nueva-contraseña', gen_salt('
 
 Solo se publica cuando hay cambios en la rama `main`.
 
-> Si un cambio en `main` no se publica y su compilación falla en `npx wrangler preview`, Cloudflare está
-> tratando `main` como rama de trabajo: revisa que **Production branch** sea `main` (paso 3).
+> Si un cambio en `main` no se publica y en su registro pone `npx wrangler preview`, Cloudflare está
+> tratando `main` como rama de trabajo: revisa que **Production branch** sea `main` (paso 3). Puede salir
+> en verde y aun así no haber cambiado la web.
 > La rama de producción usa `npx wrangler deploy`.
 
 ### 5. Instalarla en el móvil
