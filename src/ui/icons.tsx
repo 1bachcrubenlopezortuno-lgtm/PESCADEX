@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 const PATHS = {
   pescadex: <><rect x="4" y="3" width="16" height="18" rx="3" /><circle cx="12" cy="10" r="3" /><path d="M8 17h8" /></>,
   cuaderno: <><path d="M6 3h10l3 3v15H6z" /><path d="M9 10h7M9 14h7M9 18h4" /></>,
+  guia: <path d="M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14" />,
   mas: <path d="M12 5v14M5 12h14" />,
   ranking: <path d="M9 21V8h6v13M3 21v-8h6M15 21V11h6v10M2 21h20" />,
   perfil: <><circle cx="12" cy="8" r="4" /><path d="M4 21c1-5 5-7 8-7s7 2 8 7" /></>,

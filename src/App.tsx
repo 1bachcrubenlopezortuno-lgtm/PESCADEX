@@ -6,6 +6,8 @@ import { JoinPage } from './auth/JoinPage';
 import { LoginPage } from './auth/LoginPage';
 import { CatchPage } from './catches/CatchPage';
 import { RegisterPage } from './catches/RegisterPage';
+import { ArticlePage } from './guide/ArticlePage';
+import { GuidePage } from './guide/GuidePage';
 import { MapPage } from './map/MapPage';
 import { SyncBar } from './offline/SyncBar';
 import { NotebookPage } from './outings/NotebookPage';
@@ -84,6 +86,8 @@ export function AppRoutes() {
       <Route element={<Gate want="member"><Shell /></Gate>}>
         <Route path="/" element={<PescadexPage />} />
         <Route path="/especie/:id" element={<SpeciesPage />} />
+        <Route path="/guia" element={<GuidePage />} />
+        <Route path="/guia/:id" element={<ArticlePage />} />
         <Route path="/cuaderno" element={<NotebookPage />} />
         <Route path="/jornada/:id" element={<OutingPage />} />
         <Route path="/registrar" element={<RegisterPage />} />

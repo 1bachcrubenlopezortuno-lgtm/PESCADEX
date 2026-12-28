@@ -103,3 +103,9 @@ npm run build          # compila la PWA en dist/
 
 Las especies están en `src/catalog/species.json`. Tras cambiarlas, ejecuta `npm run gen:seed`
 y vuelve a ejecutar `supabase/seed.sql` en Supabase.
+
+### Editar la guía de pesca
+
+Los textos están en `src/guide/articles.ts` (nudos, montajes, técnicas…) y `src/guide/speciesTips.ts`
+(cómo pescar cada especie). Los dibujos de los nudos, en `src/guide/KnotArt.tsx`. No hay que tocar
+Supabase. Si añades una especie al catálogo, `npm test` avisa de que le faltan sus consejos.

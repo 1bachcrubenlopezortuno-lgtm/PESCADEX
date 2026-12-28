@@ -92,6 +92,11 @@ export function PescadexPage() {
         <ProgressBar value={progress.unlocked} max={progress.total} label="Especies capturadas" />
       </div>
       {error && <ErrorText>{error}</ErrorText>}
+      <Link to="/guia" className="guide-entry">
+        <Icon name="guia" size={26} />
+        <span><strong>Guía de pesca</strong><small>Nudos, montajes, cebos y consejos</small></span>
+        <Icon name="siguiente" size={18} />
+      </Link>
 
       <div className="finder" role="search">
         <div className="search">

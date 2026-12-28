@@ -17,8 +17,8 @@
 - Enlace interno a un artículo inexistente: lo caza un test de contenido.
 
 ## Tareas
-- [ ] **1. Contenido** — `types.ts`, `articles.ts` (`SECTIONS`, `ARTICLES`, `ARTICLE_BY_ID`), `speciesTips.ts` (`SPECIES_TIPS`). Test `content.test.ts`: ids únicos, enlaces válidos, todas las especies cubiertas, protegidas sin consejos de pesca.
-- [ ] **2. Dibujos** — `KnotArt.tsx` (`KNOT_ART: Record<id, ReactNode[]>`, uno por paso) y `RigArt.tsx`. Test: tantos dibujos como pasos.
-- [ ] **3. Pantallas** — `search.ts` (`searchGuide(q)`), `GuidePage`, `ArticlePage`, rutas, entrada en la Pescadex. Test `guide.test.tsx`.
-- [ ] **4. Ficha del pez** — `SpeciesGuide.tsx` en `SpeciesPage`. Test: libre, protegida y añadida por el grupo.
-- [ ] **5. Verificación** — tests, lint, build y revisión visual en Chromium a tamaño de móvil.
+- [x] **1. Contenido** — `types.ts`, `articles.ts` (`SECTIONS`, `ARTICLES`, `ARTICLE_BY_ID`), `speciesTips.ts` (`SPECIES_TIPS`). Test `content.test.ts`: ids únicos, enlaces válidos, todas las especies cubiertas, protegidas sin consejos de pesca.
+- [x] **2. Dibujos** — `KnotArt.tsx` (`KNOT_ART: Record<id, ReactNode[]>`, uno por paso) y `RigArt.tsx`. Test: tantos dibujos como pasos.
+- [x] **3. Pantallas** — `search.ts` (`searchGuide(q)`), `GuidePage`, `ArticlePage`, rutas, entrada en la Pescadex. Test `guide.test.tsx`.
+- [x] **4. Ficha del pez** — `SpeciesGuide.tsx` en `SpeciesPage`. Test: libre, protegida y añadida por el grupo.
+- [x] **5. Verificación** — tests, lint, build y revisión visual en Chromium a tamaño de móvil.
