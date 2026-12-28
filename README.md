@@ -70,8 +70,9 @@ update auth.users set encrypted_password = crypt('nueva-contraseña', gen_salt('
 
 Solo se publica cuando hay cambios en la rama `main`.
 
-> Si un cambio en `main` no se publica y su compilación falla en `npx wrangler preview`, Cloudflare está
-> tratando `main` como rama de trabajo: revisa que **Production branch** sea `main` (paso 3).
+> Si un cambio en `main` no se publica y en su registro pone `npx wrangler preview`, Cloudflare está
+> tratando `main` como rama de trabajo: revisa que **Production branch** sea `main` (paso 3). Puede salir
+> en verde y aun así no haber cambiado la web.
 > La rama de producción usa `npx wrangler deploy`.
 
 ### 5. Instalarla en el móvil
@@ -103,3 +104,9 @@ npm run build          # compila la PWA en dist/
 
 Las especies están en `src/catalog/species.json`. Tras cambiarlas, ejecuta `npm run gen:seed`
 y vuelve a ejecutar `supabase/seed.sql` en Supabase.
+
+### Editar la guía de pesca
+
+Los textos están en `src/guide/articles.ts` (nudos, montajes, técnicas…) y `src/guide/speciesTips.ts`
+(cómo pescar cada especie). Los dibujos de los nudos, en `src/guide/KnotArt.tsx`. No hay que tocar
+Supabase. Si añades una especie al catálogo, `npm test` avisa de que le faltan sus consejos.

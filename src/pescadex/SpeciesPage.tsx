@@ -7,6 +7,7 @@ import { listProfiles, toGameCatch } from '../data/api';
 import type { Profile } from '../data/types';
 import { isValidCatch } from '../game/xp';
 import { formatLength, formatWeight, monthsLabel } from '../ui/format';
+import { SpeciesGuide } from '../guide/SpeciesGuide';
 import { BackLink, ErrorText, RarityTag, usePageTitle } from '../ui/basics';
 import { Icon } from '../ui/icons';
 import { SpeciesArt } from './SpeciesArt';
@@ -78,6 +79,8 @@ export function SpeciesPage() {
 
       {!unlocked && !locked && !loading && <Link className="btn block" to={`/registrar?especie=${species.id}`}>La he pescado</Link>}
       {error && <ErrorText>{error}</ErrorText>}
+
+      <SpeciesGuide speciesId={species.id} />
 
       {unlocked && (
         <>

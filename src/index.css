@@ -395,3 +395,22 @@ a.chip { text-decoration: none; }
 .dot.been { background: #dff55e; }
 .dot.theirs { background: #7cc8ff; }
 .dot.place { background: #fff; }
+
+/* ---------- Guía de pesca ---------- */
+.guide-entry, .care-link { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 10px 14px; border-radius: var(--r-l); background: var(--surface-2); color: var(--text); text-decoration: none; }
+.guide-entry > span, .care-link > span { flex: 1; min-width: 0; }
+.guide-entry .icon:first-child { color: var(--lime); }
+.care-link { border: 1px solid var(--warn); background: none; font-weight: 600; }
+.care-link .icon:first-child { color: var(--warn); }
+.article-block { display: grid; gap: 8px; }
+.article > h2, .article-block > h2 { margin-top: 8px; }
+.bullets { display: grid; gap: 8px; padding-left: 1.2em; list-style: disc; }
+.bullets .inline-link { display: inline; }
+.bullets ::marker { color: var(--lime); }
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: 20px 16px; }
+.steps > li { display: grid; gap: 10px; align-content: start; }
+.knot-art { display: block; width: 100%; border-radius: var(--r-l); background: var(--bg); border: 1px solid var(--line); }
+.rig { padding: 8px 14px; border-radius: var(--r-l); background: var(--surface); --bg: var(--surface); }
+.rig li { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: center; gap: 8px; }
+.rig svg { display: block; }
+.care-link:active, .guide-entry:active { filter: brightness(1.15); }
