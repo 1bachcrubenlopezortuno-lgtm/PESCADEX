@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { capturable, findByName, normalizeName } from '../catalog/catalog';
+import { findByName, normalizeName } from '../catalog/catalog';
+import { FATE_HELP, catchFate } from '../catalog/rules';
 import { useCatalog } from '../catalog/CatalogProvider';
 import { RARITIES, RARITY_LABEL, type Habitat, type Rarity, type Species } from '../catalog/types';
 import { createCustomSpecies } from '../data/api';
@@ -97,10 +98,11 @@ export function SpeciesPicker({ value, onChange }: { value: Species | null; onCh
   const results = useMemo(() => {
     const n = normalizeName(q);
     if (!n) return [];
-    return species.filter((s) => capturable(s) && (normalizeName(s.commonName).includes(n) || normalizeName(s.scientificName).includes(n))).slice(0, 8);
+    return species.filter((s) => normalizeName(s.commonName).includes(n) || normalizeName(s.scientificName).includes(n)).slice(0, 8);
   }, [q, species, version]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (value) {
+    const fate = catchFate(value);
     return (
       <div className="field">
         <span>Especie</span>
@@ -110,7 +112,8 @@ export function SpeciesPicker({ value, onChange }: { value: Species | null; onCh
             {value.scientificName && <em lang="la">{value.scientificName}</em>}
           </div>
           <button ref={change} type="button" className="chip" aria-label="Cambiar especie" onClick={() => pick(null)}>Cambiar</button>
-          {value.legal === 'regulada' && <p className="legal-inline"><Icon name="aviso" size={18} /><span>{value.legalNote}</span></p>}
+          {value.legal !== 'libre' && <p className="legal-inline"><Icon name="aviso" size={18} /><span>{value.legalNote}</span></p>}
+          {fate && <p className="legal-inline"><Icon name="aviso" size={18} /><strong>{FATE_HELP[fate]}</strong></p>}
         </div>
       </div>
     );
@@ -162,7 +165,7 @@ export function SpeciesPicker({ value, onChange }: { value: Species | null; onCh
                   <strong>{s.commonName}</strong>
                   {s.scientificName && <small lang="la">{s.scientificName}</small>}
                 </span>
-                {s.legal === 'regulada' && <span className="tag warn">Regulada</span>}
+                {s.legal !== 'libre' && <span className="tag warn">{s.legal === 'protegida' ? 'Prohibida' : 'Regulada'}</span>}
               </button>
             </li>
           ))}

@@ -21,8 +21,7 @@ export const RARITY_XP: Record<Rarity, number> = {
 export const OUTING_XP = 5;
 
 export function isValidCatch(c: GameCatch, byId: Record<string, Species> = SPECIES_BY_ID): boolean {
-  const s = byId[c.speciesId];
-  return !!s && s.legal !== 'protegida' && c.photoCount > 0;
+  return !!byId[c.speciesId] && c.photoCount > 0;
 }
 
 export interface XpEvent {

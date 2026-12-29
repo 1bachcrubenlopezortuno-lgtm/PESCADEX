@@ -18,10 +18,6 @@ export function addSpecies(list: Species[]): boolean {
   return added;
 }
 
-export function capturable(s: Species): boolean {
-  return s.legal !== 'protegida';
-}
-
 export function speciesNumber(id: string): string {
   const i = SPECIES.findIndex((s) => s.id === id);
   return `#${String(i + 1).padStart(3, '0')}`;

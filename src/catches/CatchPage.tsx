@@ -10,6 +10,7 @@ import { preparePhoto } from '../data/photo';
 import { photoErrorText } from '../data/photoError';
 import { TIDE } from '../outings/conditions';
 import { Social } from '../group/Social';
+import { FateTag } from './FateTag';
 import { EditCatchForm } from './EditCatchForm';
 import type { Catch, Profile } from '../data/types';
 import { formatDateTime, formatLength, formatWeight } from '../ui/format';
@@ -65,7 +66,7 @@ export function CatchPage() {
         <h1>{s?.commonName ?? c.speciesId}</h1>
         {mine && !editing && <button type="button" className="chip" aria-label="Editar captura" onClick={() => setEditing(true)}><Icon name="editar" size={20} />Editar</button>}
       </div>
-      {s && <p className="tags"><RarityTag rarity={s.rarity} /></p>}
+      {s && <p className="tags"><RarityTag rarity={s.rarity} /><FateTag species={s} /></p>}
       {photos.length > 0 && (
         <PhotoGallery urls={photos} alt={`${s?.commonName ?? 'Captura'} de ${author}`} />
       )}

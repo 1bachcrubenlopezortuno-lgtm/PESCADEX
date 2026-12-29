@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
+import { FATE_LABEL, catchFate } from '../catalog/rules';
 import { SPECIES_BY_ID } from '../catalog/catalog';
 import { deleteOuting, getOuting, setCatchLocation, listLures, listProfiles, updateOuting } from '../data/api';
 import { Avatar } from '../ui/Avatar';
@@ -53,6 +54,7 @@ export function OutingPage() {
   const isOwner = outing.ownerId === me;
   const isParticipant = isOwner || outing.companionIds.includes(me);
   const othersWithCatches = [...new Set(catches.filter((c) => c.userId !== outing.ownerId).map((c) => c.userId))];
+  const fateLabel = (c: Catch) => { const f = catchFate(SPECIES_BY_ID[c.speciesId]); return f && FATE_LABEL[f]; };
   const speciesName = (c: Catch) => SPECIES_BY_ID[c.speciesId]?.commonName ?? c.speciesId;
   const best = catches.reduce<Catch | null>((b, c) => ((c.weightG ?? 0) > (b?.weightG ?? 0) ? c : b), null);
   const used = [...new Set(catches.map((c) => c.bait).filter((b): b is string => Boolean(b)))]
@@ -146,7 +148,7 @@ export function OutingPage() {
                   <Link className="catch-card" to={`/captura/${c.id}`}>
                     {photos.length ? <PhotoTile urls={photos} /> : <span className="no-photo"><Icon name="camara" size={28} />Sin foto</span>}
                     <strong>{speciesName(c)}</strong>
-                    <small>{[c.weightG && formatWeight(c.weightG), c.userId === me ? 'Tú' : name(c.userId)].filter(Boolean).join(', ')}</small>
+                    <small>{[fateLabel(c), c.weightG && formatWeight(c.weightG), c.userId === me ? 'Tú' : name(c.userId)].filter(Boolean).join(', ')}</small>
                   </Link>
                   {c.userId === me && <Link className="chip catch-edit" to={`/captura/${c.id}?editar`} aria-label={`Editar ${speciesName(c)}`}><Icon name="editar" size={18} />Editar</Link>}
                 </li>

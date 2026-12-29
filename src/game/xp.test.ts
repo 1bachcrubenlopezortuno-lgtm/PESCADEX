@@ -15,8 +15,8 @@ describe('isValidCatch', () => {
   test('sin foto no es válida', () => {
     expect(isValidCatch(c({ photoCount: 0 }))).toBe(false);
   });
-  test('especie protegida con foto no es válida', () => {
-    expect(isValidCatch(c({ speciesId: 'anguila' }))).toBe(false);
+  test('especie prohibida con foto también vale: se registra liberada', () => {
+    expect(isValidCatch(c({ speciesId: 'anguila' }))).toBe(true);
   });
   test('dorada con foto es válida', () => {
     expect(isValidCatch(c({}))).toBe(true);

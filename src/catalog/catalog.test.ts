@@ -1,4 +1,4 @@
-import { SPECIES, SPECIES_BY_ID, capturable } from './catalog';
+import { SPECIES, SPECIES_BY_ID } from './catalog';
 import { RARITIES } from './types';
 
 describe('catálogo de especies', () => {
@@ -25,17 +25,15 @@ describe('catálogo de especies', () => {
     }
   });
 
-  test('las protegidas están marcadas y no son capturables', () => {
+  test('las prohibidas están marcadas', () => {
     for (const id of ['anguila', 'sabalo', 'saboga', 'jarabugo', 'calandino', 'colmilleja', 'cacho', 'tenca', 'pulpo', 'pez-espada']) {
       expect(SPECIES_BY_ID[id]?.legal, id).toBe('protegida');
-      expect(capturable(SPECIES_BY_ID[id]), id).toBe(false);
     }
   });
 
-  test('las reguladas están marcadas y son capturables', () => {
+  test('las reguladas están marcadas', () => {
     for (const id of ['mero', 'atun-rojo', 'trucha-comun', 'besugo']) {
       expect(SPECIES_BY_ID[id]?.legal, id).toBe('regulada');
-      expect(capturable(SPECIES_BY_ID[id]), id).toBe(true);
     }
   });
 

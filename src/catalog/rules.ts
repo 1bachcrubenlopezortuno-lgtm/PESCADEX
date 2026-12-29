@@ -1,3 +1,5 @@
+import type { Species } from './types';
+
 /**
  * Normativa de pesca recreativa en Andalucía, especie por especie.
  * Cada dato sale del texto oficial, nunca de memoria. Al cambiar algo, cambia también REVIEWED.
@@ -98,6 +100,21 @@ export const RULES: Record<string, SpeciesRule> = {
   choco: { declare: 'golfo', notes: ['Si solo coges cefalópodos, máximo 6 piezas por licencia y día.', 'Se marca cortando una de las aletas.'] },
   calamar: { declare: 'ambas', notes: ['Si solo coges cefalópodos, máximo 6 piezas por licencia y día.', 'No puedes poner luces tuyas para atraerlo.', 'Se marca cortando una de las aletas.'] },
   blenio: {},
+};
+
+const MUST_RELEASE = new Set(['barbo-gitano', 'barbo-comizo', 'boga-guadiana', 'trucha-comun', 'atun-rojo']);
+
+/** Qué pasa con el pez al registrarlo: lo prohibido y lo de captura y suelta se libera; las invasoras no vuelven al agua. */
+export function catchFate(s: Species | undefined): 'liberado' | 'retirado' | null {
+  if (!s) return null;
+  if (RULES[s.id] === INVASORA) return 'retirado';
+  return s.legal === 'protegida' || MUST_RELEASE.has(s.id) ? 'liberado' : null;
+}
+
+export const FATE_LABEL = { liberado: 'Liberado', retirado: 'Retirado del agua' };
+export const FATE_HELP = {
+  liberado: 'Hay que soltarlo en el momento: foto rápida y al agua. Se guardará como «Liberado».',
+  retirado: 'Es invasora: no se devuelve al agua. Se guardará como «Retirado del agua».',
 };
 
 export const RULE_SOURCES = {
