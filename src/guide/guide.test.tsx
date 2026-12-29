@@ -86,3 +86,25 @@ test('un pez añadido por el grupo se abre sin ese apartado', async () => {
   expect(await screen.findByRole('heading', { name: 'Pez del grupo' })).toBeInTheDocument();
   expect(screen.queryByRole('heading', { name: 'Cómo pescarlo' })).toBeNull();
 });
+
+test('la ficha muestra la talla de cada zona y de dónde sale', async () => {
+  renderApp('/especie/dorada');
+  expect(await screen.findByRole('heading', { name: 'Normativa' })).toBeInTheDocument();
+  expect(screen.getByText('Talla, Golfo de Cádiz').nextSibling).toHaveTextContent('19 cm');
+  expect(screen.getByText('Talla, Mediterráneo').nextSibling).toHaveTextContent('20 cm');
+  expect(screen.getByRole('link', { name: 'Tallas mínimas 2026, Junta de Andalucía' })).toHaveAttribute('href', expect.stringContaining('juntadeandalucia.es'));
+});
+
+test('el pulpo no se puede pescar y no se ofrece registrarlo', async () => {
+  renderApp('/especie/pulpo');
+  expect(await screen.findByText('No se puede pescar')).toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: 'La he pescado' })).toBeNull();
+  expect(screen.queryByRole('heading', { name: 'Cómo pescarlo' })).toBeNull();
+});
+
+test('de una invasora se dice que no se suelte', async () => {
+  renderApp('/especie/siluro');
+  expect(await screen.findByText('No lo sueltes')).toBeInTheDocument();
+  expect(screen.queryByText('Suéltala')).toBeNull();
+  expect(screen.queryByText('Mejor época')).toBeNull();
+});

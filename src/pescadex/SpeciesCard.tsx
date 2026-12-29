@@ -19,7 +19,7 @@ export function SpeciesCard({ species, unlocked, photoUrl }: { species: Species;
       </span>
       <span className="species-num" aria-hidden="true">{speciesNumber(species.id)}</span>
       <span className="species-name">{species.commonName}</span>
-      <span className="species-rarity">{locked ? 'Protegida' : RARITY_LABEL[species.rarity]}</span>
+      <span className="species-rarity">{locked ? 'Prohibida' : RARITY_LABEL[species.rarity]}</span>
       <span className="sr-only">{unlocked ? 'capturada' : locked ? 'no se puede pescar' : 'pendiente'}{species.legal === 'regulada' && ', regulada'}</span>
     </Link>
   );

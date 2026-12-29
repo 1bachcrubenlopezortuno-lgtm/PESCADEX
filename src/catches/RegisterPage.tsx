@@ -162,7 +162,7 @@ export function RegisterPage() {
       setResult({ catchId, messages, warnings });
       reload();
     } catch (err) {
-      setError(err instanceof Error && err.message === 'protected_species' ? 'Esa especie está protegida y no se puede registrar.' : 'No se pudo guardar la captura. Revisa la conexión e inténtalo de nuevo.');
+      setError(err instanceof Error && err.message === 'protected_species' ? 'Esa especie no se puede pescar, así que no se puede registrar.' : 'No se pudo guardar la captura. Revisa la conexión e inténtalo de nuevo.');
     } finally {
       savingRef.current = false;
       setSaving(false);

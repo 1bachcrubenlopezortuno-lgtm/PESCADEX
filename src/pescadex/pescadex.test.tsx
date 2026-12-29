@@ -28,7 +28,7 @@ test('sin capturas: nombre visible con interrogación, protegidas con candado y 
   expect(within(card('dorada')).getByText('Dorada')).toBeInTheDocument();
   expect(within(card('dorada')).getByTestId('art-unknown')).toBeInTheDocument();
   expect(within(card('anguila')).getByText('Anguila')).toBeInTheDocument();
-  expect(within(card('anguila')).getByText('Protegida')).toBeInTheDocument();
+  expect(within(card('anguila')).getByText('Prohibida')).toBeInTheDocument();
 });
 
 test('una dorada con foto la desbloquea', async () => {
@@ -59,7 +59,7 @@ test('ficha de especie regulada muestra aviso y normativa', async () => {
   renderApp('/especie/mero');
   expect(await screen.findByRole('heading', { name: /Mero/ })).toBeInTheDocument();
   expect(screen.getByText('Especie regulada')).toBeInTheDocument();
-  expect(screen.getByText(/Muy regulado/)).toBeInTheDocument();
+  expect(screen.getByText(/Mínimo 45 cm en el Mediterráneo/)).toBeInTheDocument();
 });
 
 test('ficha sin capturar muestra el nombre y la interrogación', async () => {

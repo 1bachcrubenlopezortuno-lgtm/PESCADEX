@@ -26,7 +26,7 @@ describe('catálogo de especies', () => {
   });
 
   test('las protegidas están marcadas y no son capturables', () => {
-    for (const id of ['anguila', 'sabalo', 'saboga', 'jarabugo', 'calandino', 'colmilleja']) {
+    for (const id of ['anguila', 'sabalo', 'saboga', 'jarabugo', 'calandino', 'colmilleja', 'cacho', 'tenca', 'pulpo', 'pez-espada']) {
       expect(SPECIES_BY_ID[id]?.legal, id).toBe('protegida');
       expect(capturable(SPECIES_BY_ID[id]), id).toBe(false);
     }

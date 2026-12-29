@@ -46,8 +46,10 @@ export interface FishingTip {
   care?: string;
 }
 
-/** De una especie protegida solo se explica cómo reconocerla y soltarla. */
+/** De una especie que no se puede ir a pescar solo se explica cómo reconocerla y qué hacer si cae. */
 export interface ProtectedTip {
   recognise: string;
   release: string;
+  /** Si lo que hay que hacer no es soltarla: las invasoras no se devuelven al agua. */
+  action?: string;
 }
