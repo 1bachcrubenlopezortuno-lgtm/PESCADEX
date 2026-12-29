@@ -11,7 +11,8 @@ import { catchXpEvents, totalXp, type GameCatch } from '../game/xp';
 import { tideZone } from '../outings/conditions';
 import { useActiveOuting } from '../outings/useActiveOuting';
 import { useMyCatches } from '../pescadex/useMyCatches';
-import { SPECIES_BY_ID, capturable } from '../catalog/catalog';
+import { FATE_LABEL, catchFate } from '../catalog/rules';
+import { SPECIES_BY_ID } from '../catalog/catalog';
 import { ErrorText, usePageTitle } from '../ui/basics';
 import { toLocalInput } from '../ui/format';
 import { MeasureFields, measureInvalid, toGrams, toNumber } from '../ui/MeasureFields';
@@ -56,10 +57,8 @@ export function RegisterPage() {
 
   const [catchId, setCatchId] = useState(() => crypto.randomUUID());
   const [files, setFiles] = useState<File[]>([]);
-  const [species, setSpecies] = useState<Species | null>(() => {
-    const s = SPECIES_BY_ID[params.get('especie') ?? ''];
-    return s && capturable(s) ? s : null;
-  });
+  const [species, setSpecies] = useState<Species | null>(() => SPECIES_BY_ID[params.get('especie') ?? ''] ?? null);
+  const fate = catchFate(species ?? undefined);
   const [weight, setWeight] = useState('');
   const [length, setLength] = useState('');
   const [bait, setBait] = useState<Bait>(NO_BAIT);
@@ -162,7 +161,7 @@ export function RegisterPage() {
       setResult({ catchId, messages, warnings });
       reload();
     } catch (err) {
-      setError(err instanceof Error && err.message === 'protected_species' ? 'Esa especie no se puede pescar, así que no se puede registrar.' : 'No se pudo guardar la captura. Revisa la conexión e inténtalo de nuevo.');
+      setError(err instanceof Error && err.message === 'protected_species' ? 'Para registrar especies prohibidas falta la actualización 10 en Supabase.' : 'No se pudo guardar la captura. Revisa la conexión e inténtalo de nuevo.');
     } finally {
       savingRef.current = false;
       setSaving(false);
@@ -181,7 +180,7 @@ export function RegisterPage() {
       <div className="register-done">
         <h1 ref={doneRef} tabIndex={-1} className="celebrate">{result.messages[0]}</h1>
         {result.messages.slice(1).map((m) => <p key={m} className="celebrate-more">{m}</p>)}
-        {species && <p>{species.commonName}</p>}
+        {species && <p>{species.commonName}{fate && `, ${FATE_LABEL[fate].toLowerCase()}`}</p>}
         {result.warnings.map((w) => <p key={w} className="notice">{w}</p>)}
         <Link className="btn block" to={`/captura/${result.catchId}`}>Ver captura</Link>
         <button className="btn secondary block" onClick={reset}>Registrar otra</button>

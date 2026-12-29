@@ -36,6 +36,7 @@ export function SpeciesPage() {
   const mine = valid.filter((c) => c.userId === profile!.id);
   const unlocked = mine.length > 0;
   const locked = species.legal === 'protegida';
+  const accidental = PROTECTED_TIPS[species.id];
   const maxWeight = Math.max(0, ...mine.map((c) => c.weightG ?? 0));
   const maxLength = Math.max(0, ...mine.map((c) => c.lengthCm ?? 0));
   const gallery = valid.flatMap((c) => c.photoUrls.filter(Boolean).map((url) => ({ url, c })));
@@ -79,7 +80,7 @@ export function SpeciesPage() {
         {species.createdBy && <div><dt>Añadida por</dt><dd>{nameOf(species.createdBy) ?? 'alguien del grupo'}</dd></div>}
       </dl>
 
-      {!unlocked && !locked && !loading && <Link className="btn block" to={`/registrar?especie=${species.id}`}>La he pescado</Link>}
+      {!unlocked && !loading && <Link className={`btn block${accidental ? ' secondary' : ''}`} to={`/registrar?especie=${species.id}`}>{accidental ? 'Me ha caído sin querer' : 'La he pescado'}</Link>}
       {error && <ErrorText>{error}</ErrorText>}
 
       <SpeciesRules species={species} />

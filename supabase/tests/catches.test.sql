@@ -9,9 +9,9 @@ select tests_member('c@x.es', 'Carlos') as c \gset
 select tests_login(:'a');
 insert into outings (id, owner_id, started_at, mode) values ('11111111-1111-1111-1111-111111111111', :'a', now(), 'barco');
 insert into outing_companions (outing_id, user_id) values ('11111111-1111-1111-1111-111111111111', :'b');
-select throws_ok(
+select lives_ok(
   $$ insert into catches (id, outing_id, species_id, caught_at) values (gen_random_uuid(), '11111111-1111-1111-1111-111111111111', 'anguila', now()) $$,
-  'P0001', 'protected_species', 'no se puede registrar una especie protegida');
+  'una especie prohibida se puede registrar: queda como liberada');
 select tests_logout();
 
 select tests_login(:'b');

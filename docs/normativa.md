@@ -16,7 +16,8 @@ Revisada el 29 de diciembre de 2026. Los datos están en `src/catalog/rules.ts` 
 
 ## Decisiones con matiz
 
-- **Pulpo:** en la app no se puede registrar. La única vía legal que queda es desde barco en aguas exteriores del Golfo de Cádiz (mínimo 1 kg).
+- **Especies prohibidas:** se pueden registrar si caen sin querer. Dan XP, se desbloquean y salen como «Liberado» (las invasoras, «Retirado del agua»). No cuentan en el total hasta que te cae una.
+- **Pulpo:** la única vía legal que queda es desde barco en aguas exteriores del Golfo de Cádiz (mínimo 1 kg).
 - **Pez espada:** la norma europea deja que cada país autorice la pesca recreativa, y sigue en el anexo II del RD 347/2011. España la prohíbe a los barcos fuera del censo de palangre, y así lo dice el Ministerio.
 - **Tallas:** la tabla de la Junta es informativa. Donde el RD 560/1995 es más bajo que el reglamento europeo, se usa la más alta.
 - **Gobio:** la orden de 2023 no lo incluye entre las especies pescables ni aclara qué hacer si cae.

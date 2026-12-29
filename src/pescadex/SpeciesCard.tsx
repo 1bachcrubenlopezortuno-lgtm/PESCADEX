@@ -9,7 +9,7 @@ export function SpeciesCard({ species, unlocked, photoUrl }: { species: Species;
   return (
     <Link
       to={`/especie/${species.id}`}
-      className={`species-card${unlocked ? ' unlocked' : ''}${locked ? ' locked' : ''}`}
+      className={`species-card${unlocked ? ' unlocked' : ''}${locked && !unlocked ? ' locked' : ''}`}
       data-testid={`species-${species.id}`}
       style={{ ['--rc' as string]: `var(--r-${species.rarity})` }}
     >
@@ -19,7 +19,7 @@ export function SpeciesCard({ species, unlocked, photoUrl }: { species: Species;
       </span>
       <span className="species-num" aria-hidden="true">{speciesNumber(species.id)}</span>
       <span className="species-name">{species.commonName}</span>
-      <span className="species-rarity">{locked ? 'Prohibida' : RARITY_LABEL[species.rarity]}</span>
+      <span className="species-rarity">{locked && !unlocked ? 'Prohibida' : RARITY_LABEL[species.rarity]}</span>
       <span className="sr-only">{unlocked ? 'capturada' : locked ? 'no se puede pescar' : 'pendiente'}{species.legal === 'regulada' && ', regulada'}</span>
     </Link>
   );

@@ -38,14 +38,14 @@ beforeEach(() => {
   backend.outings = [makeOuting({ id: 'o-active' })];
 });
 
-test('el buscador no ofrece especies protegidas', async () => {
+test('un pulpo se registra como liberado, da XP y desbloquea', async () => {
   renderApp('/registrar');
-  const search = await screen.findByLabelText('Buscar especie');
-  await userEvent.type(search, 'angu');
-  expect(screen.queryByRole('button', { name: /Anguila/ })).toBeNull();
-  await userEvent.clear(search);
-  await userEvent.type(search, 'dora');
-  expect(screen.getByRole('button', { name: /Dorada/ })).toBeInTheDocument();
+  await userEvent.upload(await screen.findByLabelText('Fotos'), photo());
+  await pickSpecies('pulpo', /Pulpo.*Prohibida/);
+  expect(screen.getByText(/Hay que soltarlo en el momento/)).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Guardar captura' }));
+  expect(await screen.findByText('¡Nueva especie! +75 XP')).toBeInTheDocument();
+  expect(screen.getByText('Pulpo, liberado')).toBeInTheDocument();
 });
 
 test('sin especie no se puede guardar', async () => {

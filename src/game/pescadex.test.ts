@@ -18,3 +18,9 @@ test('porcentaje redondeado', () => {
   const total = SPECIES.filter((s) => s.legal !== 'protegida').length;
   expect(pescadexProgress(new Set(['dorada'])).percent).toBe(Math.round(100 / total));
 });
+
+test('una prohibida suma al desbloquearla sin hacer falta para el 100 %', () => {
+  const legal = SPECIES.filter((s) => s.legal !== 'protegida');
+  expect(pescadexProgress(new Set(['pulpo']))).toMatchObject({ unlocked: 1, total: legal.length + 1 });
+  expect(pescadexProgress(new Set(legal.map((s) => s.id))).percent).toBe(100);
+});

@@ -1,5 +1,5 @@
-import { SPECIES } from './catalog';
-import { RULES } from './rules';
+import { SPECIES, SPECIES_BY_ID } from './catalog';
+import { RULES, catchFate } from './rules';
 
 test('toda especie que se puede registrar tiene normativa, y ninguna sobra', () => {
   expect(Object.keys(RULES).sort()).toEqual(SPECIES.filter((s) => s.legal !== 'protegida').map((s) => s.id).sort());
@@ -20,4 +20,11 @@ test.each([
 test('no se recomiendan meses en veda', () => {
   const closed: Record<string, number[]> = { 'barbo-gitano': [3, 4, 5, 6], 'barbo-comizo': [3, 4, 5, 6], 'boga-guadiana': [2, 3, 4], 'trucha-comun': [1, 2, 3, 4, 11, 12] };
   for (const [id, months] of Object.entries(closed)) expect(SPECIES.find((s) => s.id === id)!.bestMonths.filter((m) => months.includes(m)), id).toEqual([]);
+});
+
+test('lo prohibido y lo de captura y suelta se libera; las invasoras no vuelven al agua', () => {
+  for (const s of SPECIES.filter((x) => x.legal === 'protegida')) expect(catchFate(s), s.id).toBe('liberado');
+  for (const id of ['barbo-gitano', 'trucha-comun', 'atun-rojo']) expect(catchFate(SPECIES_BY_ID[id]), id).toBe('liberado');
+  for (const id of ['siluro', 'lucioperca', 'alburno', 'pez-gato', 'pez-sol', 'gambusia']) expect(catchFate(SPECIES_BY_ID[id]), id).toBe('retirado');
+  for (const id of ['dorada', 'lubina', 'gobio', 'carpa']) expect(catchFate(SPECIES_BY_ID[id]), id).toBeNull();
 });

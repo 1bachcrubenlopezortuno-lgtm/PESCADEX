@@ -414,6 +414,10 @@ update public.species set legal = 'regulada' where id in (
   'barbo-gitano','barbo-comizo','boga-guadiana','black-bass','lucio','carpa','trucha-arcoiris',
   'siluro','lucioperca','pez-sol','alburno','pez-gato','gambusia','gobio','lubina','lenguado','raya');
 
+-- Las especies prohibidas que caen sin querer se registran como «Liberado», dan XP y se desbloquean.
+drop trigger if exists catches_reject_protected on public.catches;
+drop function if exists public.reject_protected_species();
+
 -- Generado por scripts/gen-species-seed.ts a partir de src/catalog/species.json. No editar a mano.
 insert into public.species (id, common_name, rarity, legal) values
   ('barbo-gitano', 'Barbo gitano', 'comun', 'regulada'),

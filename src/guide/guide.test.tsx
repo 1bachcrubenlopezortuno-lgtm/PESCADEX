@@ -95,10 +95,11 @@ test('la ficha muestra la talla de cada zona y de dónde sale', async () => {
   expect(screen.getByRole('link', { name: 'Tallas mínimas 2026, Junta de Andalucía' })).toHaveAttribute('href', expect.stringContaining('juntadeandalucia.es'));
 });
 
-test('el pulpo no se puede pescar y no se ofrece registrarlo', async () => {
+test('el pulpo no se puede pescar, pero sí apuntarlo si cae sin querer', async () => {
   renderApp('/especie/pulpo');
   expect(await screen.findByText('No se puede pescar')).toBeInTheDocument();
   expect(screen.queryByRole('link', { name: 'La he pescado' })).toBeNull();
+  expect(await screen.findByRole('link', { name: 'Me ha caído sin querer' })).toHaveAttribute('href', '/registrar?especie=pulpo');
   expect(screen.queryByRole('heading', { name: 'Cómo pescarlo' })).toBeNull();
 });
 

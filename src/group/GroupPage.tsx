@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
+import { FateTag } from '../catches/FateTag';
 import { SPECIES_BY_ID } from '../catalog/catalog';
 import { useCatalog } from '../catalog/CatalogProvider';
 import { listCatches, listComments, listOutings, listProfiles, listReactions } from '../data/api';
@@ -88,6 +89,7 @@ export function GroupPage() {
               </Link>
               <p className="tags">
                 {s && <RarityTag rarity={s.rarity} />}
+                <FateTag species={s} />
                 {item.first && <span className="tag win">Especie nueva</span>}
                 {item.record && <span className="tag win">Récord personal</span>}
                 {c.pending && <span className="tag warn">Por subir</span>}
