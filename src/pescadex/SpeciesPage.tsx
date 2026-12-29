@@ -7,7 +7,9 @@ import { listProfiles, toGameCatch } from '../data/api';
 import type { Profile } from '../data/types';
 import { isValidCatch } from '../game/xp';
 import { formatLength, formatWeight, monthsLabel } from '../ui/format';
+import { SpeciesRules } from './SpeciesRules';
 import { SpeciesGuide } from '../guide/SpeciesGuide';
+import { PROTECTED_TIPS } from '../guide/speciesTips';
 import { BackLink, ErrorText, RarityTag, usePageTitle } from '../ui/basics';
 import { Icon } from '../ui/icons';
 import { SpeciesArt } from './SpeciesArt';
@@ -63,7 +65,7 @@ export function SpeciesPage() {
         <div className={`card legal ${species.legal}`}>
           <p className="legal-title">
             <Icon name={locked ? 'candado' : 'aviso'} size={20} />
-            <strong>{locked ? 'Especie protegida: no se puede pescar' : 'Especie regulada'}</strong>
+            <strong>{locked ? 'No se puede pescar' : 'Especie regulada'}</strong>
           </p>
           <p>{species.legalNote}</p>
         </div>
@@ -71,7 +73,7 @@ export function SpeciesPage() {
 
       <p className="lead">{species.description}</p>
       <dl className="facts">
-        <div><dt>Mejor época</dt><dd>{monthsLabel(species.bestMonths)}</dd></div>
+        {!PROTECTED_TIPS[species.id] && <div><dt>Mejor época</dt><dd>{monthsLabel(species.bestMonths)}</dd></div>}
         <div><dt>Dónde</dt><dd>{species.zones}</dd></div>
         <div><dt>Familia</dt><dd>{species.group}</dd></div>
         {species.createdBy && <div><dt>Añadida por</dt><dd>{nameOf(species.createdBy) ?? 'alguien del grupo'}</dd></div>}
@@ -80,6 +82,7 @@ export function SpeciesPage() {
       {!unlocked && !locked && !loading && <Link className="btn block" to={`/registrar?especie=${species.id}`}>La he pescado</Link>}
       {error && <ErrorText>{error}</ErrorText>}
 
+      <SpeciesRules species={species} />
       <SpeciesGuide speciesId={species.id} />
 
       {unlocked && (

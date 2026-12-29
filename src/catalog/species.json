@@ -8,13 +8,10 @@
   ],
   "group": "Ciprínidos",
   "rarity": "comun",
-  "legal": "libre",
+  "legal": "regulada",
+  "legalNote": "Captura y suelta obligatoria. Veda del 26 de febrero al 30 de junio.",
   "description": "El rey de los ríos andaluces. Hocico con barbillas, cuerpo dorado y una pelea tozuda que no se rinde nunca.",
   "bestMonths": [
-   3,
-   4,
-   5,
-   6,
    7,
    8,
    9,
@@ -31,15 +28,14 @@
   ],
   "group": "Ciprínidos",
   "rarity": "rara",
-  "legal": "libre",
+  "legal": "regulada",
+  "legalNote": "Captura y suelta obligatoria. Veda del 26 de febrero al 30 de junio.",
   "description": "Pariente gigante del barbo, de cabeza alargada. Puede superar los 10 kg y se deja ver muy poco.",
   "bestMonths": [
-   4,
-   5,
-   6,
    7,
    8,
-   9
+   9,
+   10
   ],
   "zones": "Cuenca del Guadiana en Huelva y algunos embalses grandes."
  },
@@ -52,12 +48,10 @@
   ],
   "group": "Ciprínidos",
   "rarity": "poco_comun",
-  "legal": "libre",
+  "legal": "regulada",
+  "legalNote": "Captura y suelta obligatoria. Veda del 1 de febrero al 30 de abril.",
   "description": "Plateada y nerviosa, raspa las algas de las piedras con su boca afilada. Remonta los ríos en primavera en grandes bancos.",
   "bestMonths": [
-   2,
-   3,
-   4,
    5,
    6
   ],
@@ -72,7 +66,8 @@
   ],
   "group": "Ciprínidos",
   "rarity": "comun",
-  "legal": "libre",
+  "legal": "protegida",
+  "legalNote": "Pesca prohibida en Andalucía desde 2023 por su mal estado de conservación. Si lo pescas por accidente, suéltalo en el momento.",
   "description": "Pequeño y voraz, ataca casi cualquier cebo. El primer pez de muchos pescadores de río.",
   "bestMonths": [
    3,
@@ -96,11 +91,9 @@
   "group": "Salmónidos",
   "rarity": "epica",
   "legal": "regulada",
-  "legalNote": "Solo en tramos y épocas autorizados (cotos y tramos trucheros), con cupo y talla mínima. Muchos tramos son de captura y suelta.",
+  "legalNote": "Captura y suelta obligatoria, solo en cotos y tramos trucheros autorizados. En general, del 1 de mayo al 15 de octubre.",
   "description": "Pintas rojas, aguas heladas y mucho recelo. Atraparla en un torrente de sierra es una prueba de paciencia y sigilo.",
   "bestMonths": [
-   3,
-   4,
    5,
    6,
    7
@@ -272,7 +265,8 @@
   ],
   "group": "Centrárquidos",
   "rarity": "poco_comun",
-  "legal": "libre",
+  "legal": "regulada",
+  "legalNote": "Especie invasora: solo se puede pescar en las aguas autorizadas. Fuera de ellas no se puede devolver al agua.",
   "description": "Boca enorme y saltos espectaculares. El depredador estrella de los embalses y el rey del spinning de agua dulce.",
   "bestMonths": [
    3,
@@ -295,8 +289,9 @@
   ],
   "group": "Ciprínidos",
   "rarity": "comun",
-  "legal": "libre",
-  "description": "Fuerte, lista y enorme: puede pasar de 15 kg. Las sesiones de noche esperando su carrera son legendarias.",
+  "legal": "regulada",
+  "legalNote": "Especie invasora: no se puede pescar en aguas trucheras ni refugios, y fuera de sus zonas autorizadas no se devuelve al agua.",
+  "description": "Fuerte, lista y enorme: puede pasar de 15 kg. Las esperas al borde del embalse son legendarias.",
   "bestMonths": [
    4,
    5,
@@ -340,7 +335,8 @@
   ],
   "group": "Ciprínidos",
   "rarity": "poco_comun",
-  "legal": "libre",
+  "legal": "protegida",
+  "legalNote": "Pesca prohibida en Andalucía desde 2023. Si la pescas por accidente, suéltala en el momento.",
   "description": "Verde oliva y ojos rojos. Vive tranquila entre la vegetación de aguas quietas.",
   "bestMonths": [
    5,
@@ -360,7 +356,8 @@
   ],
   "group": "Esócidos",
   "rarity": "rara",
-  "legal": "libre",
+  "legal": "regulada",
+  "legalNote": "Especie invasora: solo se puede pescar en las aguas autorizadas. Fuera de ellas no se puede devolver al agua.",
   "description": "El cocodrilo del agua dulce. Emboscado entre las algas, ataca como un rayo.",
   "bestMonths": [
    1,
@@ -381,7 +378,8 @@
   ],
   "group": "Pércidos",
   "rarity": "rara",
-  "legal": "libre",
+  "legal": "regulada",
+  "legalNote": "No se puede ir a pescarla. Si cae por accidente, hay que sacrificarla en el momento y no devolverla al agua.",
   "description": "Depredador de ojos vidriosos que caza en penumbra. Escaso y muy buscado.",
   "bestMonths": [
    1,
@@ -403,7 +401,8 @@
   ],
   "group": "Silúridos",
   "rarity": "legendaria",
-  "legal": "libre",
+  "legal": "regulada",
+  "legalNote": "No se puede ir a pescarla. Si cae por accidente, hay que sacrificarla en el momento y no devolverla al agua.",
   "description": "Un monstruo bigotudo que puede superar los dos metros. Encontrarte con uno es una historia para toda la vida.",
   "bestMonths": [
    5,
@@ -424,7 +423,8 @@
   ],
   "group": "Centrárquidos",
   "rarity": "comun",
-  "legal": "libre",
+  "legal": "regulada",
+  "legalNote": "No se puede ir a pescarla. Si cae por accidente, hay que sacrificarla en el momento y no devolverla al agua.",
   "description": "Pequeño, redondo y de colores de feria. Pica sin parar en cualquier orilla de embalse.",
   "bestMonths": [
    4,
@@ -446,7 +446,8 @@
   ],
   "group": "Ciprínidos",
   "rarity": "comun",
-  "legal": "libre",
+  "legal": "regulada",
+  "legalNote": "No se puede ir a pescarla. Si cae por accidente, hay que sacrificarla en el momento y no devolverla al agua.",
   "description": "Pez plateado de superficie que va en enormes bancos. Cebo vivo favorito de los depredadores.",
   "bestMonths": [
    4,
@@ -468,7 +469,8 @@
   ],
   "group": "Ciprínidos",
   "rarity": "comun",
-  "legal": "libre",
+  "legal": "regulada",
+  "legalNote": "No está en la lista de especies que se pueden pescar en ríos y embalses de Andalucía.",
   "description": "Pequeño pez de fondo con barbillas, vive pegado a la grava.",
   "bestMonths": [
    3,
@@ -491,7 +493,8 @@
   ],
   "group": "Ictalúridos",
   "rarity": "poco_comun",
-  "legal": "libre",
+  "legal": "regulada",
+  "legalNote": "No se puede ir a pescarla. Si cae por accidente, hay que sacrificarla en el momento y no devolverla al agua.",
   "description": "Bigotes largos y espinas que pinchan. Activo sobre todo de noche.",
   "bestMonths": [
    5,
@@ -512,7 +515,8 @@
   ],
   "group": "Salmónidos",
   "rarity": "poco_comun",
-  "legal": "libre",
+  "legal": "regulada",
+  "legalNote": "Solo en cotos de trucha arcoíris, con el cupo y las fechas de cada coto.",
   "description": "Franja rosada y mucha energía. Llega de piscifactoría a los cotos intensivos.",
   "bestMonths": [
    1,
@@ -535,7 +539,8 @@
   ],
   "group": "Pecílidos",
   "rarity": "comun",
-  "legal": "libre",
+  "legal": "regulada",
+  "legalNote": "No se puede ir a pescarla. Si cae por accidente, hay que sacrificarla en el momento y no devolverla al agua.",
   "description": "Pececillo diminuto que come larvas de mosquito. Pieza de colección para los completistas.",
   "bestMonths": [
    4,
@@ -847,7 +852,7 @@
   "group": "Espáridos",
   "rarity": "rara",
   "legal": "regulada",
-  "legalNote": "En el Estrecho su pesca está muy regulada (temporadas, cupos y licencias específicas). Consulta la normativa vigente.",
+  "legalNote": "Prohibido para la pesca recreativa en el mar de Alborán, del Estrecho a Almería. En el Golfo de Cádiz, mínimo 33 cm y autorización específica desde barco.",
   "description": "Ojos grandes para ver en las profundidades del Estrecho. Un clásico de Tarifa y Algeciras.",
   "bestMonths": [
    1,
@@ -956,7 +961,8 @@
   ],
   "group": "Morónidos",
   "rarity": "poco_comun",
-  "legal": "libre",
+  "legal": "regulada",
+  "legalNote": "Mínimo 36 cm en el Golfo de Cádiz y 25 cm en el Mediterráneo. Hay que declararla en PescaREC, y desde barco pide autorización.",
   "description": "Plateada, astuta y cazadora entre la espuma. El trofeo clásico del spinning en la costa.",
   "bestMonths": [
    1,
@@ -1043,7 +1049,8 @@
   ],
   "group": "Pleuronectiformes",
   "rarity": "poco_comun",
-  "legal": "libre",
+  "legal": "regulada",
+  "legalNote": "Mínimo 24 cm en el Golfo de Cádiz y 20 cm en el Mediterráneo. Hay que declararlo en PescaREC, y desde barco pide autorización.",
   "description": "Plano, con los dos ojos en el mismo lado. Se camufla en la arena como un fantasma.",
   "bestMonths": [
    1,
@@ -1141,7 +1148,7 @@
   "group": "Serránidos",
   "rarity": "legendaria",
   "legal": "regulada",
-  "legalNote": "Muy regulado: talla mínima alta y vedas o prohibiciones según la zona (prohibido en reservas marinas). Consulta la normativa antes de quedártelo.",
+  "legalNote": "Mínimo 45 cm en el Mediterráneo. Varios parientes suyos están prohibidos y las reservas marinas tienen reglas propias.",
   "description": "Señor de las cuevas. Grande, longevo y territorial: un símbolo del Mediterráneo.",
   "bestMonths": [
    5,
@@ -1377,7 +1384,8 @@
   ],
   "group": "Rájidos",
   "rarity": "poco_comun",
-  "legal": "libre",
+  "legal": "regulada",
+  "legalNote": "Muchas rayas están prohibidas. Si no estás seguro de cuál es, suéltala.",
   "description": "Plana como una alfombra y con cola espinosa. Planea sobre los fondos de arena.",
   "bestMonths": [
    1,
@@ -1630,14 +1638,10 @@
   "group": "Escómbridos",
   "rarity": "legendaria",
   "legal": "regulada",
-  "legalNote": "Pesca recreativa solo con autorización específica y normalmente en captura y suelta obligatoria. Consulta la normativa vigente.",
+  "legalNote": "Solo captura y suelta, con autorización específica y mientras esté abierta la pesquería. La de 2026 se cerró en junio.",
   "description": "El gigante del Estrecho: cientos de kilos de músculo y siglos de historia en las almadrabas.",
   "bestMonths": [
-   5,
-   6,
-   7,
-   8,
-   9
+   6
   ],
   "zones": "Estrecho de Gibraltar y costa de Cádiz, desde barco."
  },
@@ -1650,7 +1654,8 @@
   ],
   "group": "Xífidos",
   "rarity": "legendaria",
-  "legal": "libre",
+  "legal": "protegida",
+  "legalNote": "Solo pueden capturarlo barcos profesionales de palangre autorizados. En la pesca recreativa está prohibido: si pica uno, suéltalo.",
   "description": "Su espada corta bancos enteros de peces. Un sueño para pescadores de altura.",
   "bestMonths": [
    6,
@@ -1670,7 +1675,8 @@
   ],
   "group": "Cefalópodos",
   "rarity": "poco_comun",
-  "legal": "libre",
+  "legal": "protegida",
+  "legalNote": "Pesca recreativa prohibida en aguas interiores de toda Andalucía y, desde barco, en todo el Mediterráneo andaluz. Si lo coges por accidente, devuélvelo al mar.",
   "description": "Ocho brazos, tres corazones y una inteligencia sorprendente. Maestro de la fuga.",
   "bestMonths": [
    1,
@@ -1714,7 +1720,7 @@
   "group": "Cefalópodos",
   "rarity": "rara",
   "legal": "libre",
-  "description": "Se pesca de noche con poteras bajo las luces. Rápido y escurridizo.",
+  "description": "Se pesca de noche con potera. Rápido y escurridizo.",
   "bestMonths": [
    1,
    2,
@@ -1723,7 +1729,7 @@
    11,
    12
   ],
-  "zones": "Puertos y espigones iluminados de noche."
+  "zones": "Puertos y espigones, de noche."
  },
  {
   "id": "blenio",

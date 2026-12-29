@@ -14,7 +14,7 @@ export function SpeciesGuide({ speciesId }: { speciesId: string }) {
         <h2>Si la pescas sin querer</h2>
         <dl className="facts">
           <div><dt>Reconócela</dt><dd>{safe.recognise}</dd></div>
-          <div><dt>Suéltala</dt><dd>{safe.release}</dd></div>
+          <div><dt>{safe.action ?? 'Suéltala'}</dt><dd>{safe.release}</dd></div>
         </dl>
       </>
     );

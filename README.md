@@ -110,3 +110,6 @@ y vuelve a ejecutar `supabase/seed.sql` en Supabase.
 Los textos están en `src/guide/articles.ts` (nudos, montajes, técnicas…) y `src/guide/speciesTips.ts`
 (cómo pescar cada especie). Los dibujos de los nudos, en `src/guide/KnotArt.tsx`. No hay que tocar
 Supabase. Si añades una especie al catálogo, `npm test` avisa de que le faltan sus consejos.
+
+Las tallas, vedas y prohibiciones están en `src/catalog/rules.ts`. En `docs/normativa.md` está de qué
+norma sale cada una y cuándo toca revisarlas.

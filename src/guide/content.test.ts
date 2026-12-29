@@ -32,9 +32,13 @@ describe('contenido de la guía', () => {
   });
 
   test('todas las especies del catálogo están cubiertas, y ninguna de más', () => {
-    const ids = (legal: boolean) => SPECIES.filter((s) => (s.legal === 'protegida') === legal).map((s) => s.id).sort();
-    expect(Object.keys(SPECIES_TIPS).sort()).toEqual(ids(false));
-    expect(Object.keys(PROTECTED_TIPS).sort()).toEqual(ids(true));
+    expect([...Object.keys(SPECIES_TIPS), ...Object.keys(PROTECTED_TIPS)].sort()).toEqual(SPECIES.map((s) => s.id).sort());
+  });
+
+  test('no se enseña a pescar lo que está prohibido', () => {
+    for (const s of SPECIES.filter((x) => x.legal === 'protegida')) expect(PROTECTED_TIPS[s.id], s.id).toBeDefined();
+    for (const id of ['siluro', 'lucioperca', 'alburno', 'pez-gato', 'pez-sol', 'gambusia']) expect(PROTECTED_TIPS[id]?.action, id).toBe('No lo sueltes');
+    expect(PROTECTED_TIPS.gobio).toBeDefined();
   });
 
   test('montaje, técnica y aviso de cada pez apuntan a la sección correcta', () => {
@@ -46,6 +50,6 @@ describe('contenido de la guía', () => {
   });
 
   test('las especies reguladas remiten a la normativa', () => {
-    for (const s of SPECIES.filter((x) => x.legal === 'regulada')) expect(SPECIES_TIPS[s.id].care, s.id).toBe('licencias');
+    for (const s of SPECIES.filter((x) => x.legal === 'regulada' && SPECIES_TIPS[x.id])) expect(['licencias', 'invasoras', 'peces-que-pican'], s.id).toContain(SPECIES_TIPS[s.id].care);
   });
 });

@@ -414,3 +414,6 @@ a.chip { text-decoration: none; }
 .rig li { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: center; gap: 8px; }
 .rig svg { display: block; }
 .care-link:active, .guide-entry:active { filter: brightness(1.15); }
+
+/* Normativa en la ficha de cada especie */
+.rule-notes, .rule-sources { display: grid; gap: 6px; padding-left: 1.1rem; list-style: disc; }

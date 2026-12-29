@@ -5,7 +5,7 @@ import { Icon } from '../ui/icons';
 import { ArticleRows } from './ArticleRows';
 import { ARTICLES, SECTIONS } from './articles';
 import { searchGuide } from './search';
-import { SPECIES_TIPS } from './speciesTips';
+import { PROTECTED_TIPS, SPECIES_TIPS } from './speciesTips';
 
 export function GuidePage() {
   usePageTitle('Guía de pesca');
@@ -55,7 +55,7 @@ export function GuidePage() {
                 <Link className="row-link" to={`/especie/${s.id}`}>
                   <span>
                     <strong>{s.commonName}</strong>
-                    <small>{s.legal === 'protegida' ? 'Protegida: no se puede pescar' : (SPECIES_TIPS[s.id]?.bait ?? s.zones)}</small>
+                    <small>{PROTECTED_TIPS[s.id] ? 'No se puede pescar' : (SPECIES_TIPS[s.id]?.bait ?? s.zones)}</small>
                   </span>
                   <Icon name="siguiente" size={18} />
                 </Link>
